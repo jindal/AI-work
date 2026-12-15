@@ -29,6 +29,10 @@ It learns each AE's preferences from their feedback, writes a separate note for 
 A prototype that takes a category buyer from "I need boxes" to a defensible award: an AI co-pilot drafts the RFQ, then Claude reads five vendor replies in five formats (an Excel in the vendor's own layout, a letterhead PDF, a Word letter in USD, a phone photo and a one-line email) and maps them to the same 30 lines.
 Code converts every price to one basis and records each step, uncertain cells go to a review queue, and an analyst agent answers award questions (splits, vendor caps, FX what-ifs) through a tested award engine. Claude reads and reasons; code does the maths. [See screenshots →](procurement-copilot/#screenshots)
 
+### [Agent Exchange · PM case study](cyware-agent-exchange/)
+A product case study for Cyware: a trusted marketplace where security teams find, trust, run and pay for AI agents from Cyware, MSSPs and partners, balancing an open ecosystem against the risk of agents acting inside customers' security tools.
+It covers market research, personas and scope, buyer and builder experiences with clickable mockups and walkthrough videos, system design, pricing and revenue share, and a gated soft launch. [See the mockups and videos →](cyware-agent-exchange/)
+
 ### [Personal website](https://jindal.github.io/AI-work/)
 My portfolio site, hosted on GitHub Pages from this repository (`index.html`).
 It covers my background, the AI products I've worked on, and how to get in touch.

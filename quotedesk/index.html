@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuoteDesk – RFQ to award</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a buyer's working desk — exact, calm, every number accountable.
+   IDEA: an engineering bid-tabulation sheet on graph paper that can be interrogated.
+   PICTURE: the 30 x 5 comparison grid as a heat map, confidence bar under every number.
+   COLOUR and TYPE: navy strip, cobalt actions, white sheets on faint grid; green = best, amber = dearer / needs eyes, red = can't trust. Space Grotesk + Inter.
+   LAYOUT: navy strip, progress rail, one working surface per step, detail drawer on the right. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f6fb,#080b16);--card:light-dark(#ffffff,#0f1428);--ink:light-dark(#0b1020,#e8ebf6);--mut:light-dark(#5a6177,#97a0b8);
+ --line:light-dark(#e2e6f0,#212945);--pale:light-dark(#eaf0ff,#151d3d);--pale2:light-dark(#f7f8fc,#0c1122);--grid:light-dark(#e6eaf3,#10162b);
+ --co:light-dark(#1240e0,#7391ff);--co2:light-dark(#3b63ff,#94abff);--navy:#0b1230;
+ --ok:light-dark(#0a7a3a,#53d692);--okBg:light-dark(#dcf5e6,#0e2e1d);--warn:light-dark(#a04f00,#f5b14c);--warnBg:light-dark(#fff1d6,#33240b);
+ --bad:light-dark(#b42318,#ff7b6c);--badBg:light-dark(#fde6e3,#3b1511);
+ --h1:light-dark(#f3f7ee,#14200f);--h2:light-dark(#fff5df,#2b2210);--h3:light-dark(#ffe9e2,#331812);
+ --sh:0 1px 2px #0b10200f,0 10px 30px -16px #0b102040}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.12}
+h2{font-size:clamp(24px,2.6vw,32px);text-wrap:balance;letter-spacing:-.01em}h3{font-size:17px}h4{font-size:14px;margin:12px 0 6px}
+button{font:inherit;cursor:pointer}
+.top{background:var(--navy);color:#fff;padding:12px max(3vw,16px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}.top h1{font-size:21px;letter-spacing:-.01em}
+.top .hd{opacity:.75;font-size:13px}.top .sp{flex:1}
+.ai{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:5px 11px;border-radius:99px;background:#ffffff14}
+.ai i{width:8px;height:8px;border-radius:9px;background:#f5b14c}.ai.on i{background:#53d692;box-shadow:0 0 0 4px #53d69233}
+.top button{background:transparent;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px}
+.top button:hover{background:#ffffff14}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--sh)}
+.st{border:0;background:none;padding:14px 16px;text-align:left;color:var(--mut);display:flex;gap:12px;align-items:center;position:relative;min-height:64px;border-bottom:3px solid transparent}
+.st i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:"Space Grotesk";font-weight:600;border:1.5px solid var(--line);color:var(--mut);background:var(--card)}
+.st b{display:block;color:var(--ink);font-family:"Space Grotesk";font-size:15px;font-weight:600}.st small{font-size:12.5px}
+.st.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.st.on{border-bottom-color:var(--co);background:linear-gradient(180deg,transparent,var(--pale))}.st.on i{background:var(--co);border-color:var(--co);color:#fff}.st.on b{color:var(--co)}
+.st:not(:last-child)::after{content:"";position:absolute;right:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+main{padding:26px max(3vw,16px) 70px;max-width:1460px;margin:0 auto}
+.head{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.eyebrow{font-size:13px;color:var(--co);font-weight:600;margin-bottom:6px}
+.lead{color:var(--mut);max-width:76ch;margin:8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 14px;min-height:40px;transition:transform .12s,border-color .12s,box-shadow .12s}
+.btn:hover{border-color:var(--co)}
+.btn.pri{background:linear-gradient(180deg,var(--co2),var(--co));color:#fff;border-color:var(--co);box-shadow:0 6px 16px -8px var(--co)}
+.btn.sm{min-height:32px;padding:4px 11px;font-size:13px}.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn:focus-visible,.st:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--sh)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--pale);color:var(--co);white-space:nowrap;font-weight:500}
+.pill.ok{background:var(--okBg);color:var(--ok)}.pill.warn{background:var(--warnBg);color:var(--warn)}.pill.bad{background:var(--badBg);color:var(--bad)}.pill.mut{background:var(--pale2);color:var(--mut);border:1px solid var(--line)}
+.mut{color:var(--mut)}.small{font-size:13px}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mut)}
+.scroll{overflow-x:auto}
+input[type=text],input[type=number],textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--card);color:var(--ink);width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}.kpi b{display:block;font-family:"Space Grotesk";font-size:clamp(22px,2.2vw,28px);font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--mut)}.kpi.accent{background:var(--navy);color:#fff;border-color:var(--navy)}.kpi.accent span{color:#c9d3ff}
+/* format badges */
+.fb{flex:none;display:inline-grid;place-items:center;width:44px;height:52px;border-radius:7px;background:var(--c);color:#fff;font:700 11px/1 "Space Grotesk";letter-spacing:.02em;position:relative;clip-path:polygon(0 0,72% 0,100% 18%,100% 100%,0 100%)}
+.fb::after{content:"";position:absolute;top:0;right:0;width:28%;height:18%;background:#ffffff66}
+.fb.s{width:26px;height:31px;font-size:8px;border-radius:4px}
+/* co-pilot */
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 250px);min-height:520px;overflow:hidden}
+.chat-h{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.av{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--co2),var(--navy));display:grid;place-items:center;color:#fff;font:700 13px "Space Grotesk"}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--pale2)}
+.m{max-width:92%;padding:10px 13px;border-radius:12px;line-height:1.5}.m ul{margin:4px 0;padding-left:18px}
+.m.u{align-self:flex-end;background:linear-gradient(180deg,var(--co2),var(--co));color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}
+.m.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}.m.a.think{color:var(--mut);font-style:italic}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:thin}
+.chip{flex:none;max-width:360px;border:1px solid var(--line);color:var(--co);background:var(--pale);border-radius:99px;padding:6px 12px;font-size:12.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{border-color:var(--co)}
+.compose{padding:10px 12px 12px;display:flex;gap:8px;align-items:flex-end}.compose textarea{resize:none;min-height:56px;max-height:140px}
+.compose .act{display:flex;flex-direction:column;gap:6px}
+.rfq{padding:20px 22px;max-height:calc(100vh - 250px);min-height:520px;overflow:auto}
+.rfq .sec{margin-top:18px}.rfq .kv{display:grid;grid-template-columns:110px 1fr;gap:5px 12px;font-size:13.5px;margin-top:12px;padding:12px 14px;background:var(--pale2);border-radius:10px;border:1px solid var(--line)}
+.rfq .kv b{color:var(--mut);font-weight:500;text-transform:capitalize}
+.doc-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.empty{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mut);font-size:13px}
+
+.mic.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+/* responses */
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.flow .arr{color:var(--mut);font-size:20px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.vcard{padding:16px;display:flex;flex-direction:column;gap:10px}
+.vtop{display:flex;gap:12px;align-items:flex-start}.vtop h3{font-size:16px}.vtop .sp{flex:1}
+.vcard .fmt{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.thumb{height:132px;border-radius:10px;border:1px solid var(--line);background:var(--pale2);overflow:hidden;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.thumb pre{margin:0;padding:10px;font:11px/1.45 ui-monospace,monospace;color:var(--mut);white-space:pre-wrap}
+.thumb table{font-size:10px}.thumb td{padding:2px 4px;white-space:nowrap}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:12.5px;text-align:center;padding:10px}
+.thumb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--pale2))}
+.drop{border:1.5px dashed var(--line);border-radius:9px;padding:9px;text-align:center;font-size:12.5px;color:var(--mut);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--co);background:var(--pale);color:var(--co)}
+.bar{height:6px;background:var(--pale);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--co2),var(--co));transition:width .5s}
+.reading .thumb::before{content:"";position:absolute;left:0;right:0;height:36px;z-index:1;background:linear-gradient(transparent,#3b63ff40,transparent);animation:scan 1.6s linear infinite}
+@keyframes scan{from{top:-36px}to{top:132px}}
+/* compare */
+.assump{display:flex;gap:16px;flex-wrap:wrap;align-items:end;padding:12px 16px;margin-bottom:10px;border-bottom-left-radius:4px;border-bottom-right-radius:4px}
+.assump .ah{flex-basis:100%;font:600 15px 'Space Grotesk',Inter,sans-serif}
+.assump label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}.assump input[type=number]{width:110px;padding:6px 8px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);align-items:center}.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.grid{font-size:13px;border-collapse:separate;border-spacing:0}.grid th,.grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid thead th{background:var(--card);position:sticky;top:0;z-index:2;color:var(--ink);min-width:156px;padding:10px;border-bottom:2px solid var(--ink)}
+.grid td.ln,.grid th.ln{position:sticky;left:0;background:var(--card);z-index:1;min-width:230px;max-width:260px}
+.grid thead th.ln{z-index:3}
+.vh .vn{display:flex;gap:8px;align-items:center;text-align:left;width:100%;background:none;border:0;padding:0;color:var(--ink);font-weight:600}
+.vh .vn:hover{color:var(--co)}.vh small{display:block;font-weight:400;color:var(--mut);margin-top:3px}
+.cell{cursor:pointer;position:relative;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding:8px 10px 10px;background:var(--card)}
+.cell:hover{outline:2px solid var(--co);outline-offset:-2px;z-index:1}
+.cell.h1{background:var(--h1)}.cell.h2{background:var(--h2)}.cell.h3{background:var(--h3)}
+.cell.best{background:var(--okBg);font-weight:700;color:var(--ok)}
+.cell.nq{color:var(--mut);text-align:center;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--pale2) 6px 12px)}
+.cell.bad{background:var(--badBg);color:var(--bad);text-align:center;font-weight:600}
+.cell .dot{position:absolute;top:5px;left:6px;width:9px;height:9px;border-radius:9px;background:#eab308;box-shadow:0 0 0 1.5px #fff}
+.cell .dot.r{background:#7c3aed;border-radius:2px;width:10px;height:10px}.cell .dot.v{background:#16a34a}
+.cell small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.cell .cf{position:absolute;left:10px;right:10px;bottom:4px;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.cell .cf u{display:block;height:100%;background:var(--ok)}.cell .cf u.lo{background:var(--warn)}.cell .cf u.vlo{background:var(--bad)}
+.queue{margin-bottom:16px;overflow:hidden}.queue summary{cursor:pointer;padding:12px 16px;font-weight:600;font-family:"Space Grotesk";background:var(--warnBg);color:var(--warn)}
+.queue.clear summary{background:var(--okBg);color:var(--ok)}
+.qv{border-top:1px solid var(--line);padding:12px 16px}.qi{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:13px;flex-wrap:wrap}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(500px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-20px 0 50px #0b102033;z-index:50;overflow-y:auto;padding:20px 22px}
+.drawer h3{margin-bottom:4px}.ev{background:var(--pale2);border-left:3px solid var(--co);padding:9px 11px;border-radius:0 8px 8px 0;font-family:ui-monospace,monospace;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.steps-list{margin:6px 0;padding-left:0;list-style:none;counter-reset:s}.steps-list li{counter-increment:s;position:relative;padding:7px 0 7px 32px;border-left:2px solid var(--line);margin-left:11px}
+.steps-list li::before{content:counter(s);position:absolute;left:-12px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--co);color:#fff;font:600 11px/22px "Space Grotesk";text-align:center}
+.modal{position:fixed;inset:0;background:#0b1230aa;backdrop-filter:blur(3px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden],.drawer[hidden]{display:none}
+.mbox{background:var(--card);border-radius:16px;max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:24px;position:relative;box-shadow:0 30px 80px #0006}
+.x{position:absolute;top:12px;right:12px}
+.preview img{max-width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.preview pre{white-space:pre-wrap;font-size:13px;background:var(--pale2);padding:12px;border-radius:8px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.stat div{padding:10px 12px;border-radius:10px;background:var(--pale2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.stat div b{display:block;font-family:"Space Grotesk";font-size:20px;color:var(--ink)}
+/* analyst */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.ans{padding:16px 18px;border-left:4px solid var(--co)}.ans .q{font-weight:600;font-family:"Space Grotesk";font-size:17px;margin-bottom:10px;display:flex;gap:10px}
+.ans .q::before{content:"Q";flex:none;width:24px;height:24px;border-radius:7px;background:var(--pale);color:var(--co);display:grid;place-items:center;font-size:12px}
+.ans .t ul{margin:6px 0;padding-left:20px}
+.ans details{margin-top:12px;font-size:13px}.ans summary{cursor:pointer;color:var(--co);font-weight:500}
+.ans details pre{white-space:pre-wrap;background:var(--pale2);padding:9px;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
+.out{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.out h4{margin:0 0 8px}
+.hb{display:grid;grid-template-columns:minmax(90px,200px) 1fr minmax(70px,auto);gap:7px 10px;align-items:center;font-size:13px}
+.hb .b{height:20px;background:linear-gradient(90deg,var(--co),var(--co2));border-radius:4px}
+.side{position:sticky;top:16px;align-self:start;padding:16px}.side .chip{white-space:normal;max-width:none;border-radius:10px;padding:9px 12px;width:100%}
+.err{color:var(--bad)}
+.starter{padding:22px 24px}.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:16px}
+.compose2{display:flex;gap:10px;align-items:flex-end}.compose2 textarea{resize:none;min-height:54px;max-height:140px}
+.askwrap{display:flex;flex-direction:column;height:calc(100vh - 250px);min-height:480px;overflow:hidden;padding:0}
+.askwrap .ask-bar{padding:12px 18px;border-bottom:1px solid var(--line);margin:0}
+.askwrap #answers{flex:1;overflow-y:auto;padding:16px 18px;background:var(--pale2);overscroll-behavior:contain}
+#answers>article{flex:none}
+.dock{flex:none;border-top:1px solid var(--line);padding:12px 16px;background:var(--card)}
+.nextq{padding:0 0 10px;align-items:center}.nextq .small{flex:none;margin-right:2px}
+.qopt:disabled{opacity:.5;cursor:default}
+.head{padding:11px 18px}.head h2{font-size:clamp(18px,1.7vw,22px)}
+.ask-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:12px}
+.qopt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;transition:border-color .15s,background .15s}
+.qopt:hover{border-color:var(--co);background:var(--pale)}.qopt span{flex:none;width:26px;height:26px;border-radius:8px;background:var(--pale);color:var(--co);display:grid;place-items:center;font:600 13px 'Space Grotesk',Inter,sans-serif}
+
+/* ---------- polish layer ---------- */
+body{background-color:var(--bg);background-image:radial-gradient(1200px 500px at 85% -120px,light-dark(#dfe7ff,#16204a),transparent 70%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:auto,28px 28px,28px 28px}
+.top{background:linear-gradient(90deg,#0a1030,#0f1a4d 60%,#142468);box-shadow:0 1px 0 #ffffff14 inset}
+.steps{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.st{transition:background .2s}.st:hover{background:var(--pale2)}
+.head{position:relative;overflow:hidden;border-radius:22px;padding:30px 32px;margin-bottom:22px;color:#fff;
+ background:radial-gradient(600px 260px at 100% 0,#3b63ff66,transparent 70%),radial-gradient(500px 240px at 0 120%,#7c3aed40,transparent 70%),linear-gradient(135deg,#0b1230 0%,#132a7a 100%);
+ box-shadow:0 24px 60px -28px #0b1230cc}
+.head::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;
+ background-image:linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px);background-size:26px 26px;
+ -webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.head>*{position:relative;z-index:1}
+.head h2{color:#fff;font-size:clamp(26px,3vw,38px)}
+.head .lead{color:#c9d4ff}.head .lead b{color:#fff}
+.head .eyebrow{display:inline-block;color:#fff;background:#ffffff1f;border:1px solid #ffffff30;padding:3px 10px;border-radius:99px;font-size:12px;letter-spacing:.02em}
+.head .pill{background:#ffffff1f;color:#fff}.head .pill.warn{background:#f5b14c33;color:#ffd894}
+.head .arr{color:#c9d4ff}
+.card{border-radius:16px;transition:box-shadow .2s,transform .2s}
+.vcard:hover{box-shadow:0 2px 4px #0b10200f,0 18px 36px -22px #0b102044}
+.kpi{position:relative;overflow:hidden}.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--co);opacity:.85}
+.kpi.accent{background:linear-gradient(135deg,#0b1230,#1a3290)}.kpi.accent::before{background:#7391ff}
+.vcard{gap:12px}.thumb{border-radius:12px}
+.btn{border-radius:10px;font-weight:500}.btn.pri{background:linear-gradient(180deg,#4a6dff,#1240e0)}
+.btn.pri:hover{box-shadow:0 10px 22px -10px #1240e0}
+.chat,.rfq{border-radius:18px}.msgs{background:linear-gradient(180deg,var(--pale2),var(--card))}
+.m.a{box-shadow:0 1px 2px #0b10200d}
+.queue{border-radius:16px}.queue summary{padding:14px 18px;font-size:15px}
+.assump{border-radius:16px 16px 6px 6px;background:linear-gradient(180deg,var(--card),var(--pale2))}
+.scroll.card{border-radius:6px 6px 16px 16px}
+.grid thead th{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px)}
+.grid tbody tr:hover td.ln{background:var(--pale)}
+.cell{transition:background .15s}
+.ans{border-left:0;position:relative;overflow:hidden}.ans::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#4a6dff,#7c3aed)}
+.side{border-radius:18px}
+.drawer{border-radius:20px 0 0 20px}
+.mbox{border-radius:20px}
+
+/* compact hero: title strip; explanation behind the info toggle */
+.head{padding:14px 20px;border-radius:16px;margin-bottom:16px;align-items:center;flex-wrap:nowrap}
+.head>div:first-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.head .eyebrow{margin:0}
+.head h2{font-size:clamp(19px,1.9vw,24px)}
+.head .lead{display:none;flex-basis:100%;margin:6px 0 2px;font-size:14px}
+.head.open .lead{display:block}
+.head .info{flex:none;margin-left:auto;background:#ffffff1f;border:1px solid #ffffff38;color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px}
+.head .info:hover{background:#ffffff33}
+.head .flow{flex:none}
+@media(max-width:700px){.head{flex-wrap:wrap}.head .flow{display:none}}
+
+/* ---------- B2B SaaS theme: indigo primary, violet accent, emerald / amber / rose semantics, slate surfaces ---------- */
+:root{--bg:light-dark(#f5f6fb,#0b0d1a);--card:light-dark(#ffffff,#121528);--ink:light-dark(#0f172a,#e7e9f5);--mut:light-dark(#64748b,#9aa3bd);
+ --line:light-dark(#e6e8f0,#242a45);--pale:light-dark(#eef0ff,#1b1f3d);--pale2:light-dark(#f8f9fd,#0f1224);--grid:light-dark(#eceef6,#121630);
+ --co:light-dark(#4f46e5,#818cf8);--co2:light-dark(#6366f1,#a5b4fc);--vi:light-dark(#7c3aed,#a78bfa);--te:light-dark(#0d9488,#2dd4bf);
+ --ok:light-dark(#059669,#34d399);--okBg:light-dark(#d1fae5,#0b2e22);--warn:light-dark(#b45309,#fbbf24);--warnBg:light-dark(#fef3c7,#33260b);
+ --bad:light-dark(#e11d48,#fb7185);--badBg:light-dark(#ffe4e6,#3b1220);
+ --h1:light-dark(#ecfdf5,#0f241b);--h2:light-dark(#fffbeb,#2a210d);--h3:light-dark(#fff1f2,#2e1219);
+ --sh:0 1px 2px #0f172a0d,0 12px 32px -18px #312e8140}
+body{background-color:var(--bg);background-image:radial-gradient(900px 360px at 100% -120px,light-dark(#e0e7ff,#1e1b4b),transparent 70%),radial-gradient(600px 260px at 0 -100px,light-dark(#ede9fe,#1f1340),transparent 70%);background-repeat:no-repeat}
+.top{background:linear-gradient(90deg,#1e1b4b,#312e81 55%,#4c1d95)}
+.top .hd{opacity:.8}
+.steps{border-bottom:1px solid var(--line)}
+.st.on{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--co),var(--vi)) 1;background:linear-gradient(180deg,transparent,var(--pale))}
+.st.on i{background:linear-gradient(135deg,var(--co),var(--vi));border-color:transparent}
+.st.done i{background:var(--ok);border-color:var(--ok)}
+.st.on.done i{background:linear-gradient(135deg,var(--co),var(--vi));border-color:transparent}
+.head{background:radial-gradient(520px 200px at 100% 0,#a78bfa66,transparent 70%),radial-gradient(420px 200px at 0 140%,#2dd4bf40,transparent 70%),linear-gradient(120deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);box-shadow:0 18px 40px -24px #4f46e5aa}
+.head::after{opacity:.12}
+.btn.pri{background:linear-gradient(180deg,#6366f1,#4f46e5);border-color:#4f46e5;box-shadow:0 6px 16px -8px #4f46e5}
+.btn.pri:hover{box-shadow:0 10px 22px -10px #4f46e5}
+.btn:hover{border-color:var(--co)}
+.pill{background:var(--pale);color:var(--co)}
+.chip{background:var(--pale);color:var(--co);border-color:light-dark(#dfe2ff,#2b3060)}
+/* KPI tiles: each with its own tint */
+.kpi{border:1px solid var(--line)}.kpi::before{width:0}
+.kpis .kpi:nth-child(1){background:linear-gradient(160deg,light-dark(#eef2ff,#171a3a),var(--card) 70%)}
+.kpis .kpi:nth-child(2){background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff}.kpis .kpi:nth-child(2) span{color:#e0e7ff}
+.kpis .kpi:nth-child(3){background:linear-gradient(160deg,light-dark(#fff1f2,#2a1220),var(--card) 70%)}
+.kpis .kpi:nth-child(4){background:linear-gradient(160deg,light-dark(#fffbeb,#2a210d),var(--card) 70%)}
+.kpis .kpi:nth-child(5){background:linear-gradient(160deg,light-dark(#ecfdf5,#0f241b),var(--card) 70%)}
+.kpi b{font-size:clamp(24px,2.3vw,30px)}
+/* vendor cards: coloured top edge by file type */
+.vcard{border-top:3px solid var(--vc,var(--co))}
+.vcard:has(.fb[style*="#107c41"]){--vc:#16a34a}.vcard:has(.fb[style*="#c8102e"]){--vc:#e11d48}.vcard:has(.fb[style*="#185abd"]){--vc:#2563eb}
+.vcard:has(.fb[style*="#c26a00"]){--vc:#d97706}.vcard:has(.fb[style*="#4b5470"]){--vc:#64748b}
+.bar i{background:linear-gradient(90deg,var(--co),var(--vi))}
+/* chat */
+.av{background:linear-gradient(135deg,#6366f1,#7c3aed)}
+.m.u{background:linear-gradient(135deg,#6366f1,#4f46e5)}
+/* compare */
+.queue summary{background:linear-gradient(90deg,var(--warnBg),transparent)}
+.queue.clear summary{background:linear-gradient(90deg,var(--okBg),transparent)}
+.grid thead th{background:light-dark(#f4f5ff,#151935)}
+.cell.best{background:var(--okBg);color:var(--ok)}
+.cell .cf u{background:var(--ok)}
+.assump{background:linear-gradient(180deg,var(--card),light-dark(#f6f7ff,#10142a))}
+/* analyst */
+.ans::before{background:linear-gradient(#6366f1,#7c3aed)}
+.ans .q::before{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff}
+.hb .b{background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.starter{background:linear-gradient(180deg,light-dark(#f7f7ff,#131735),var(--card) 140px)}
+.qopt span{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff}
+.qopt:hover{background:var(--pale);border-color:var(--co)}
+.steps-list li::before{background:linear-gradient(135deg,#6366f1,#7c3aed)}
+@media(max-width:900px){.split,.ask{grid-template-columns:1fr}.chat,.rfq{height:auto;max-height:none}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.side{position:static}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.stat{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="15" width="12" height="12" rx="2.5" fill="#7391ff"/><rect x="16" y="15" width="12" height="12" rx="2.5" fill="#fff"/><rect x="9" y="2" width="12" height="12" rx="2.5" fill="#b9c7ff"/></svg><h1>QuoteDesk</h1></div>
+ <span class="hd" id="ev">Sunrise Foods · Corrugated packaging · Annual rate contract FY27-28</span>
+ <span class="sp"></span>
+ <span class="ai" id="aiStatus"><i></i><span>Connecting to Claude…</span></span>
+ <button id="reset" title="Clear everything and start the demo again">Reset demo</button>
+</header>
+<nav class="steps" id="steps"></nav>
+<main id="view"><p class="mut">Loading…</p></main>
+<aside id="drawer" class="drawer" hidden></aside>
+<div id="modal" class="modal" hidden><div class="mbox"><button class="btn sm x" id="mclose">Close</button><div id="mbody"></div></div></div>
+
+<script>window.__libErr=[];</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="__libErr.push('xlsx')"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" onerror="__libErr.push('mammoth')"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" onerror="__libErr.push('pdf.js')"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" onerror="__libErr.push('pdf.worker')"></script>
+<script src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js" onerror="__libErr.push('alasql')"></script>
+<script>
+{
+/* ============================================================ 1. small helpers */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf2 = n => Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+const inr = n => (n == null || isNaN(n)) ? '—' : '₹' + nf2(n);
+const big = n => n == null || isNaN(n) ? '—' : Math.abs(n) >= 1e7 ? '₹' + (n/1e7).toFixed(2) + ' Cr' : Math.abs(n) >= 1e5 ? '₹' + (n/1e5).toFixed(2) + ' L' : inr(n);
+const money = (n, cur) => cur === 'INR' ? inr(n) : cur + ' ' + Number(n).toLocaleString('en-US', {maximumFractionDigits:4});
+const TODAY = new Date();
+const KEY = 'quotedesk-v1';
+const VENDOR_FILES = {
+ 'Shree Balaji Packaging': {file:'1_shree_balaji_quote.xlsx', day:3, asset:'/_blob/3e09ed065a315feb325f7001fc199486'},
+ 'Om Corrutech': {file:'2_om_corrutech_quote.pdf', day:5},
+ 'Pacific Board Solutions': {file:'3_pacific_board_offer.docx', day:6, asset:'/_blob/96f8affaff120dfae842546e17401535'},
+ 'Ganesh Box Works': {file:'4_ganesh_ratecard_photo.jpg', day:7},
+ 'Sai Packers': {file:'5_sai_packers_email.txt', day:9}};
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-•]\s+/.test(l) ? '<li>' + l.replace(/^\s*[-•]\s+/, '') + '</li>' : l).join('\n')
+   .replace(/(<li>.*?<\/li>\n?)+/gs, m => '<ul>' + m.replace(/\n/g, '') + '</ul>').replace(/\n/g, '<br>');
+
+/* ============================================================ 2. state (kept in this browser so a refresh doesn't lose work) */
+let BUYER = null, HERO_OPEN = false, ASK_SCROLL = null;
+let S = fresh();
+function fresh() { return {step:1, rfq:{title:'', scope:'', lines:[], questionnaire:[], terms:{}, due:'', sent:false}, chat:[],
+  vendors:{}, assumptions:{fx:{USD:84.5}, freight:3, gst:18, onlyCleared:true}, overrides:{}, ask:[]}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rfq) S = Object.assign(fresh(), s); } catch (e) {} }
+
+/* ============================================================ 3. Claude (via the artifact's `sample` capability) */
+let AI = null, DL = null, DICT = null, AI_IMAGES = false;
+async function connect() {
+  if (!window.claude || !claude.use) { $('#aiStatus span').textContent = 'Claude not available here — open inside Claude'; return; }
+  const [a, d, t] = await Promise.all([claude.use('sample'), claude.use('downloads'), claude.use('dictation')]);
+  AI = a; DL = d; DICT = t; wireDictation();
+  if (AI) { try { AI_IMAGES = !!(await AI.limits()).images; } catch (e) {} }
+  $('#aiStatus').classList.toggle('on', !!AI); $('#aiStatus span').textContent = AI ? 'Claude connected' + (AI_IMAGES ? ' · vision on' : ' · no image reading') : 'Claude unavailable (permission not granted)';
+  render();
+}
+function parseJSON(t) {
+  t = String(t).trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('No JSON in reply');
+  return JSON.parse(t.slice(a, b + 1));
+}
+async function askJSON(prompt, {images, tier = 'complex', onLen} = {}) {
+  if (!AI) throw new Error('Claude is not connected');
+  const opts = {modelTier: tier, cache: false, onText: ({text}) => onLen && onLen(text.length)};
+  if (images && images.length) opts.images = images;
+  const r = await AI(prompt, opts);
+  if (r.truncated) throw new Error('Reply was cut off — try again');
+  return parseJSON(r.text);
+}
+
+/* ============================================================ 4. shell */
+const STEPS = [
+ [1, 'Draft RFQ', () => S.rfq.lines.length ? `${S.rfq.lines.length} lines` + (S.rfq.sent ? ' · sent' : '') : 'with the co-pilot'],
+ [2, 'Vendor replies', () => { const n = Object.values(S.vendors).filter(v => v.ext).length; return `${n} of 5 read`; }],
+ [3, 'Compare & review', () => { const q = reviewQueue().length; return S.rfq.lines.length && anyRead() ? (q ? `${q} cells need eyes` : 'all clear') : 'side by side'; }],
+ [4, 'Ask the data', () => 'plain-language analysis']];
+const DONE = {1: () => S.rfq.sent, 2: () => readVendors().length === 5, 3: () => anyRead() && !reviewQueue().length, 4: () => S.ask.some(a => a.status === 'done')};
+function render() {
+  const wy = window.scrollY;
+  $('#steps').innerHTML = STEPS.map(([n, t, sub]) => { const d = DONE[n]();
+    return `<button data-step="${n}" class="st ${S.step === n ? 'on' : ''} ${d ? 'done' : ''}"><i>${d && S.step !== n ? '✓' : n}</i><span><b>${t}</b><small>${esc(sub())}</small></span></button>`; }).join('');
+  ({1: viewRFQ, 2: viewReplies, 3: viewCompare, 4: viewAsk})[S.step]();
+  const hd = document.querySelector('.head');
+  if (hd && hd.querySelector('.lead')) {
+    hd.classList.toggle('open', !!HERO_OPEN);
+    const b = document.createElement('button'); b.className = 'info'; b.type = 'button';
+    b.textContent = HERO_OPEN ? 'ⓘ Hide details' : 'ⓘ What happens here';
+    b.onclick = () => { HERO_OPEN = !HERO_OPEN; hd.classList.toggle('open', HERO_OPEN); b.textContent = HERO_OPEN ? 'ⓘ Hide details' : 'ⓘ What happens here'; };
+    hd.appendChild(b);
+  }
+  if (!render.stepChanged) window.scrollTo(0, wy); render.stepChanged = false;
+  save();
+}
+$('#steps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) { S.step = +b.dataset.step; closeDrawer(); render.stepChanged = true; render(); window.scrollTo(0, 0); } });
+$('#reset').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} S = fresh(); closeDrawer(); $('#modal').hidden = true; render(); window.scrollTo(0, 0); });
+function modal(html) { $('#mbody').innerHTML = html; $('#modal').hidden = false; }
+$('#mclose').addEventListener('click', () => $('#modal').hidden = true);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
+function closeDrawer() { $('#drawer').hidden = true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); $('#modal').hidden = true; } });
+
+/* ============================================================ 5. STEP 1 — RFQ co-pilot (agent with tools that edit the RFQ) */
+const COPILOT_CHIPS = [
+ 'We need our annual corrugated packaging rate contract for the Chakan plant, FY27-28. Same 30 items as last year but volumes up 10%. Delivered Chakan, 60-day payment, quote ex-GST. Add a quality questionnaire — ISO, food-grade inks, test reports, capacity, lead time, defect rate. Bids due 9 Dec.',
+ 'Bump the inner cartons (L13–L18) by another 15% — Diwali packs.',
+ 'Add a question asking whether they can hold prices if kraft paper moves less than 5%.'];
+function rfqTools() {
+  const im = () => BUYER.item_master;
+  const pick = l => ({id:l.id, description:l.description, size:l.size, ply:l.ply, paper:l.paper, uom:l.uom, approx_weight_g:l.approx_weight_g,
+    qty:l.annual_qty, last_year_qty:l.annual_qty, last_year_vendor:l.last_year_vendor, last_year_price_inr:l.last_year_price_inr, notes:''});
+  const round100 = q => Math.max(100, Math.round(q / 100) * 100);
+  return [
+   // 1. READ — everything the co-pilot needs to know about this buyer
+   {name:'get_buyer_context', description:"Read the buyer's item master (last year's corrugated items with qty, price and supplier — prices are internal, never put them in RFQ text), the standard questionnaire library, standard terms and approved vendors.",
+    inputSchema:{type:'object', properties:{}},
+    execute:() => ({items: im().map(l => ({id:l.id, description:l.description, size:l.size, ply:l.ply, uom:l.uom, last_year_qty:l.annual_qty, last_year_vendor:l.last_year_vendor, last_year_price_inr:l.last_year_price_inr})),
+      questionnaire_library: BUYER.questionnaire, standard_terms: BUYER.standard_terms, vendors: BUYER.vendors_invited})},
+   // 2. WRITE the document parts — header, terms, questionnaire (send only what changes)
+   {name:'set_rfq_details', description:'Set any of: title, scope, due (bid due date), terms (object, merged into existing: delivery, payment, gst, validity, price_basis...), questionnaire (full list [{id:"Q1", text}], replaces existing). Send only the fields that change.',
+    inputSchema:{type:'object', properties:{title:{type:'string'}, scope:{type:'string'}, due:{type:'string'}, terms:{type:'object'},
+      questionnaire:{type:'array', items:{type:'object', properties:{id:{type:'string'}, text:{type:'string'}}}}}},
+    execute:x => { for (const k of ['title', 'scope', 'due']) if (x[k]) S.rfq[k] = x[k];
+      if (x.terms) S.rfq.terms = Object.assign({}, S.rfq.terms, x.terms);
+      if (Array.isArray(x.questionnaire)) S.rfq.questionnaire = x.questionnaire;
+      render(); return `updated: ${Object.keys(x).join(', ')}`; }},
+   // 3. WRITE the line items — add from the item master only, update quantities/notes, or remove
+   {name:'edit_lines', description:'Edit RFQ line items. action "add": copy items from the item master (ids, or ["ALL"]) with qty = last year × qty_multiplier. action "update": change qty (absolute) or qty_multiplier (on current qty) and/or note. action "remove": drop the ids. Only item-master ids are allowed.',
+    inputSchema:{type:'object', properties:{action:{type:'string', enum:['add', 'update', 'remove']}, ids:{type:'array', items:{type:'string'}}, qty_multiplier:{type:'number'}, qty:{type:'number'}, note:{type:'string'}}, required:['action', 'ids']},
+    execute:({action, ids, qty_multiplier, qty, note}) => {
+      const all = ids.includes('ALL'), hit = id => all || ids.includes(id); let n = 0;
+      if (action === 'add') for (const l of im()) if (hit(l.id)) { const ln = pick(l); ln.qty = round100(l.annual_qty * (qty_multiplier || 1)); const ex = S.rfq.lines.find(x => x.id === l.id); ex ? Object.assign(ex, ln) : S.rfq.lines.push(ln); n++; }
+      if (action === 'update') for (const l of S.rfq.lines) if (hit(l.id)) { if (qty) l.qty = round100(qty); if (qty_multiplier) l.qty = round100(l.qty * qty_multiplier); if (note) l.notes = note; n++; }
+      if (action === 'remove') { const before = S.rfq.lines.length; S.rfq.lines = S.rfq.lines.filter(l => !hit(l.id)); n = before - S.rfq.lines.length; }
+      const unknown = all ? [] : ids.filter(id => !im().some(l => l.id === id));
+      S.rfq.lines.sort((a, b) => a.id.localeCompare(b.id)); render();
+      return `${action}: ${n} lines; RFQ now has ${S.rfq.lines.length} lines` + (unknown.length ? `; ignored unknown ids ${unknown.join(', ')}` : ''); }}];
+}
+async function copilotSend(text) {
+  text = (text || '').trim(); if (!text || !AI || S.busy) return;
+  S.chat.push({role:'user', content:text}); S.busy = true; render();
+  const sys = `You are an RFQ co-pilot for ${BUYER.buyer} at ${BUYER.company} (plant: ${BUYER.plant}). Category: ${BUYER.category}.
+Build the RFQ by CALLING TOOLS — do not just describe it. Call get_buyer_context first if you have not. Use the item master ids; never invent items.
+Last year's prices and vendors are internal: do not mention them unless the buyer asks, and never put them in the RFQ.
+Keep replies short (2–5 lines): say what you set and flag anything a careful buyer should decide (e.g. ambiguous quantities). Indian business context, INR.
+CURRENT RFQ (this is the source of truth — older chat may be trimmed):
+${JSON.stringify({title:S.rfq.title, due:S.rfq.due, terms:S.rfq.terms, questionnaire:S.rfq.questionnaire.map(q => q.text), lines:S.rfq.lines.map(l => `${l.id} ${l.qty}${l.notes ? ' (' + l.notes + ')' : ''}`)})}`;
+  const msgs = S.chat.slice(-10).map((m, i, a) => ({role:m.role, content: i === a.length - 1 ? sys + '\n\nBuyer: ' + m.content : m.content}));
+  try {
+    const r = await AI(msgs, {tools: rfqTools(), modelTier:'default', cache:false, onText:({text}) => { const el = $('#think'); if (el) el.textContent = text || 'Thinking…'; }});
+    S.chat.push({role:'assistant', content:r.text || 'Done.'});
+  } catch (e) { S.chat.push({role:'assistant', content:'⚠ ' + (e.message || e.code || 'Something went wrong') }); }
+  S.busy = false; render();
+}
+function useLastYear() {
+  S.rfq.title = S.rfq.title || 'Annual rate contract – corrugated packaging FY27-28';
+  S.rfq.scope = S.rfq.scope || 'Supply of corrugated boxes, cartons, trays, pads and rolls to Chakan plant for FY27-28.';
+  S.rfq.lines = BUYER.item_master.map(l => ({id:l.id, description:l.description, size:l.size, ply:l.ply, paper:l.paper, uom:l.uom, approx_weight_g:l.approx_weight_g, qty:l.annual_qty, last_year_qty:l.annual_qty, last_year_vendor:l.last_year_vendor, last_year_price_inr:l.last_year_price_inr, notes:''}));
+  if (!S.rfq.questionnaire.length) S.rfq.questionnaire = BUYER.questionnaire.map(q => ({id:q.id, text:q.text}));
+  if (!Object.keys(S.rfq.terms).length) S.rfq.terms = Object.assign({}, BUYER.standard_terms);
+  render();
+}
+const SAMPLE_VENDOR = 'Shree Balaji Packaging';
+function rfqEmail(vendor) {
+  const r = S.rfq, td = 'style="padding:4px 8px;border:1px solid #ddd"', tdr = 'style="padding:4px 8px;border:1px solid #ddd;text-align:right"';
+  const terms = Object.entries(r.terms).map(([k, v]) => `<tr><td ${td}><b>${esc(k.replace(/_/g, ' '))}</b></td><td ${td}>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`).join('');
+  const rows = r.lines.map(l => `<tr><td ${td}>${esc(l.id)}</td><td ${td}>${esc(l.description)}</td><td ${td}>${esc(l.size)}</td><td ${td}>${esc(l.ply + '-ply · ' + l.paper)}</td><td ${tdr}>${l.qty.toLocaleString('en-IN')}</td><td ${td}>${esc(l.uom)}</td></tr>`).join('');
+  const subject = `RFQ – ${r.title || 'Corrugated packaging annual contract'} – ${BUYER.company}${r.due ? ' (bids due ' + r.due + ')' : ''}`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:820px">
+<p>Dear ${esc(vendor)} team,</p>
+<p>${esc(BUYER.company)} invites your quotation for <b>${esc(r.title || 'our annual corrugated packaging requirement')}</b>.</p>
+${r.scope ? `<p>${esc(r.scope)}</p>` : ''}${r.due ? `<p><b>Bids due:</b> ${esc(r.due)}</p>` : ''}
+<h3 style="color:#1F3864;margin:16px 0 6px">1. Commercial terms</h3><table style="border-collapse:collapse;font-size:13px">${terms}</table>
+<h3 style="color:#1F3864;margin:16px 0 6px">2. Line items (${r.lines.length})</h3>
+<table style="border-collapse:collapse;font-size:12px"><tr style="background:#1F3864;color:#fff"><th ${td}>Line</th><th ${td}>Description</th><th ${td}>Size</th><th ${td}>Board spec</th><th ${td}>Annual qty</th><th ${td}>Unit</th></tr>${rows}</table>
+<h3 style="color:#1F3864;margin:16px 0 6px">3. Supplier questionnaire</h3><ol style="font-size:13px">${r.questionnaire.map(q => `<li>${esc(q.text)}</li>`).join('')}</ol>
+<h3 style="color:#1F3864;margin:16px 0 6px">4. How to respond</h3>
+<p>Please fill the attached price schedule, quote every line or mark it "not quoted", answer the questionnaire, attach your ISO 9001 certificate, and reply to this email by the due date.</p>
+<p>Regards,<br><b>${esc(BUYER.buyer)}</b><br>${esc(BUYER.company)}, ${esc(BUYER.plant)}</p></div>`;
+  return {subject, html};
+}
+function priceScheduleB64() {
+  if (!window.XLSX) return null;
+  const rows = S.rfq.lines.map(l => ({Line:l.id, Description:l.description, 'Size':l.size, 'Board spec':`${l.ply}-ply, ${l.paper}`, UOM:'per ' + l.uom, 'Annual qty':l.qty, 'Unit price (INR, ex-GST)':'', 'GST %':'', 'Lead time (days)':'', Remarks:''}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Price schedule');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(S.rfq.questionnaire.map(q => ({Q:q.id, Question:q.text, 'Your answer':''}))), 'Questionnaire');
+  return XLSX.write(wb, {type:'base64', bookType:'xlsx'});
+}
+async function sendRFQ() {
+  S.rfq.sent = true; if (!S.rfq.questionnaire.length) S.rfq.questionnaire = BUYER.questionnaire.map(q => ({id:q.id, text:q.text}));
+  const {subject, html} = rfqEmail(SAMPLE_VENDOR);
+  modal(`<h2>RFQ sent to 5 vendors</h2><p class="lead">Vendor delivery is simulated. So you can see exactly what a vendor receives, a sample of the email to ${esc(SAMPLE_VENDOR)} is being saved as a <b>draft in your Gmail</b> (not sent).</p>
+   <table><tr><th>Vendor</th><th>Channel</th><th>Status</th></tr>${BUYER.vendors_invited.map(v => `<tr><td>${esc(v)}</td><td>Email</td><td><span class="pill ok">Delivered (simulated)</span></td></tr>`).join('')}</table>
+   <div id="gm" class="small" style="margin-top:12px">Creating Gmail draft…</div>
+   <details style="margin-top:10px"><summary class="small">Preview the email</summary><div class="small mut" style="margin:8px 0">Subject: ${esc(subject)}</div><div class="card" style="padding:14px;max-height:340px;overflow:auto">${html}</div></details>
+   <div class="row" style="margin-top:14px"><button class="btn pri" id="go2">See the replies →</button></div>`);
+  $('#go2').onclick = () => { $('#modal').hidden = true; S.step = 2; render(); };
+  render();
+  const gm = () => $('#gm');
+  try {
+    const mcp = await claude.use('mcp'); if (!mcp) throw {message:'Gmail connector not available in this view'};
+    const input = {subject, htmlBody:html};
+    const b64 = priceScheduleB64(); if (b64) input.attachments = [{content:b64, filename:'Price_schedule_' + (S.rfq.title || 'RFQ').replace(/\W+/g, '_').slice(0, 40) + '.xlsx', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}];
+    const res = await mcp.callTool('Gmail', 'create_draft', input);
+    const pl = res?.payload ?? res; const url = pl?.viewUrl || pl?.structuredContent?.viewUrl;
+    if (gm()) gm().innerHTML = '✓ Draft saved in your Gmail (not sent)' + (typeof url === 'string' && url.startsWith('https://') ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">Open the draft</a>` : ' · check your Drafts folder');
+  } catch (e) { if (gm()) gm().innerHTML = `<span class="err">Couldn't create the Gmail draft (${esc(e.message || e.code || 'error')}). The preview below shows the same email.</span>`; }
+}
+function viewRFQ() {
+  const r = S.rfq;
+  $('#view').innerHTML = `<div class="head"><div><div class="eyebrow">Step 1 · Draft</div><h2>Talk the RFQ into existence</h2>
+  <p class="lead">Describe what you need in your own words, typed or spoken. The co-pilot builds the RFQ on the right from your item master, and you keep refining it by chatting.</p></div></div>
+  <div class="split">
+   <section class="card chat">
+    <div class="chat-h"><span class="av">AI</span><div><b>RFQ co-pilot</b><div class="small mut">Uses your item master · can't invent items</div></div></div>
+    <div class="msgs" id="msgs">${S.chat.length ? '' : `<div class="m a">Hi Rahul — what are we buying? I can start from last year's 30 corrugated items, set quantities, terms and a quality questionnaire.</div>`}
+     ${S.chat.map(m => m.role === 'user' ? `<div class="m u">${esc(m.content)}</div>` : `<div class="m a">${md(m.content)}</div>`).join('')}
+     ${S.busy ? '<div class="m a think" id="think">Thinking…</div>' : ''}</div>
+    ${!S.busy ? `<div class="chips">${COPILOT_CHIPS.slice(r.lines.length ? 1 : 0, r.lines.length ? 3 : 1).map((c, i) => `<button class="chip" data-chip="${esc(c)}" title="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    <div class="compose"><textarea id="cin" placeholder="e.g. Same items as last year, volumes up 10%…" ${S.busy ? 'disabled' : ''}></textarea>
+     <div class="act">${DICT ? '<button class="btn mic" id="mic" title="Dictate">🎙 Speak</button>' : ''}<button class="btn pri" id="csend" ${S.busy || !AI ? 'disabled' : ''}>Send</button></div></div>
+   </section>
+   <section class="card rfq">
+    <div class="doc-h"><div><div class="small mut">Request for Quotation · ${esc(BUYER.company)}</div><h3 style="font-size:20px;margin-top:4px">${esc(r.title || 'Untitled RFQ')}</h3></div>
+     <div class="row">${r.lines.length ? '' : '<button class="btn sm" id="ly">Skip: use last year as-is</button>'}
+     <button class="btn pri sm" id="send" ${r.lines.length ? '' : 'disabled'}>${r.sent ? '✓ Sent to 5 vendors' : 'Send to 5 vendors'}</button></div></div>
+    ${r.scope ? `<p class="small">${esc(r.scope)}</p>` : ''}
+    <div class="kv">${r.due ? `<b>Bids due</b><span>${esc(r.due)}</span>` : ''}${Object.entries(r.terms).map(([k, v]) => `<b>${esc(k.replace(/_/g, ' '))}</b><span>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</span>`).join('')}</div>
+    <div class="sec"><div class="row" style="justify-content:space-between"><h3>Line items <span class="pill">${r.lines.length}</span></h3></div>
+     ${r.lines.length ? `<div class="scroll"><table class="small"><thead><tr><th>#</th><th>Item</th><th>Size</th><th>Spec</th><th class="num">Annual qty</th><th>Unit</th></tr></thead><tbody>
+     ${r.lines.map(l => `<tr><td>${l.id}</td><td>${esc(l.description)}${l.notes ? `<br><span class="mut">${esc(l.notes)}</span>` : ''}</td><td>${esc(l.size)}</td><td class="mut">${esc(l.paper)}</td><td class="num">${l.qty.toLocaleString('en-IN')}${l.qty !== l.last_year_qty ? `<br><span class="mut">LY ${l.last_year_qty.toLocaleString('en-IN')}</span>` : ''}</td><td>${l.uom}</td></tr>`).join('')}</tbody>
+</table></div>
+` : '<div class="empty">No lines yet. Ask the co-pilot, or skip and use last year\'s list.</div>'}</div>
+    <div class="sec"><h3>Supplier questionnaire <span class="pill">${r.questionnaire.length}</span></h3>
+     ${r.questionnaire.length ? `<ol class="small">${r.questionnaire.map(q => `<li>${esc(q.text)}</li>`).join('')}</ol>` : '<div class="empty">No questions yet.</div>'}</div>
+   </section></div>`;
+  const m = $('#msgs'); m.scrollTop = m.scrollHeight;
+  const cin = $('#cin');
+  $('#csend').onclick = () => copilotSend(cin.value);
+  cin.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); copilotSend(cin.value); } };
+  document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => copilotSend(b.dataset.chip));
+  if ($('#ly')) $('#ly').onclick = useLastYear;
+  $('#send').onclick = sendRFQ;
+  const mic = $('#mic');
+  if (mic && DICT) mic.onclick = () => { if (DICTON) { DICT.stop().catch(() => {}); } else { DBASE = cin.value ? cin.value + ' ' : ''; DICT.start().catch(() => mic.remove()); } };
+}
+let DICTON = false, DBASE = '', DICTWIRED = false;
+function wireDictation() {
+  if (!DICT || DICTWIRED) return; DICTWIRED = true;
+  DICT.onPartial(({text}) => { const c = $('#cin'); if (c) c.value = DBASE + text; });
+  DICT.onFinal(({text}) => { DBASE += text + ' '; const c = $('#cin'); if (c) c.value = DBASE; });
+  DICT.onState(({state}) => { DICTON = state === 'listening'; const m = $('#mic'); if (m) { m.classList.toggle('on', DICTON); m.textContent = DICTON ? '■ Stop' : '🎙 Speak'; } });
+}
+
+/* ============================================================ 6. STEP 2 — read whatever the vendors sent */
+async function shrinkImage(blob, max = 1800) {
+  const img = await createImageBitmap(blob); const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .88));
+}
+function pdfLines(tc) {
+  const rows = {}; for (const it of tc.items) { const y = Math.round(it.transform[5] / 3) * 3; (rows[y] = rows[y] || []).push(it); }
+  return Object.keys(rows).sort((a, b) => b - a).map(y => rows[y].sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str).join('  ')).join('\n');
+}
+async function readFile(file) {
+  const name = file.name.toLowerCase(), buf = await file.arrayBuffer();
+  if (/\.(xlsx|xls|csv)$/.test(name)) {
+    if (!window.XLSX) throw new Error('Excel reader failed to load');
+    const wb = XLSX.read(buf, {type:'array'}); let text = ''; const grids = [];
+    for (const sn of wb.SheetNames) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false}); grids.push({sn, rows});
+      text += `=== Sheet "${sn}" ===\n` + rows.map((r, i) => r.some(c => c !== '') ? `Row ${i + 1}: ` + r.map((c, j) => c === '' ? null : `${XLSX.utils.encode_col(j)}=${c}`).filter(Boolean).join(' | ') : null).filter(Boolean).join('\n') + '\n';
+    }
+    return {kind:'Excel', text, images:[], preview:{grids}};
+  }
+  if (/\.docx$/.test(name)) {
+    if (!window.mammoth) throw new Error('Word reader failed to load');
+    const r = await mammoth.extractRawText({arrayBuffer:buf});
+    return {kind:'Word', text:r.value.split(/\n+/).map((p, i) => `[¶${i + 1}] ${p}`).join('\n'), images:[], preview:{text:r.value}};
+  }
+  if (/\.pdf$/.test(name)) {
+    if (!window.pdfjsLib) throw new Error('PDF reader failed to load');
+    const pdf = await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise; let text = ''; const images = [], urls = [];
+    for (let p = 1; p <= Math.min(pdf.numPages, 4); p++) {
+      const page = await pdf.getPage(p); text += `=== Page ${p} ===\n` + pdfLines(await page.getTextContent()) + '\n';
+      const vp = page.getViewport({scale:1.7}); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); images.push(b); urls.push(URL.createObjectURL(b));
+    }
+    return {kind:'PDF', text, images, preview:{urls}};
+  }
+  if (/\.(jpe?g|png|webp)$/.test(name)) { const b = await shrinkImage(file); return {kind:'Photo', text:'', images:[b], preview:{urls:[URL.createObjectURL(b)]}}; }
+  const t = new TextDecoder().decode(buf); return {kind:'Email', text:t, images:[], preview:{text:t}};
+}
+const PREVIEWS = {};
+async function sampleFile(vname) {
+  const {file:f, asset} = VENDOR_FILES[vname];
+  let r = await fetch('data/vendor_replies/' + f).catch(() => null);           // local / GitHub copy
+  if ((!r || !r.ok) && asset) r = await fetch(asset).catch(() => null);         // hosted copy (artifact asset)
+  if (!r || !r.ok) throw new Error('Could not load sample file ' + f);
+  return new File([await r.blob()], f);
+}
+
+function extractionPrompt(vname, fileName, content) {
+  const lines = S.rfq.lines.map(l => `${l.id} | ${l.description} | ${l.size} | ${l.ply}-ply, ${l.paper} | RFQ unit: per ${l.uom} | approx ${l.approx_weight_g ? l.approx_weight_g + ' g each' : 'n/a'}`).join('\n');
+  const qs = S.rfq.questionnaire.map(q => `${q.id}: ${q.text}`).join('\n');
+  return `You are a meticulous procurement analyst. A supplier has replied to our RFQ. Report EXACTLY what they quoted against each of our RFQ lines.
+Do NOT convert units or currency. Do NOT do arithmetic. Do NOT guess a price that is not there. When unsure, say so with a low confidence and a note.
+
+Buyer: ${BUYER.company}, ${BUYER.plant}. Today: ${TODAY.toDateString()}.
+OUR RFQ LINES (id | description | size | spec | unit we want | approx weight):
+${lines}
+
+OUR QUESTIONNAIRE:
+${qs}
+
+SUPPLIER: ${vname}
+FILE: ${fileName}
+${content.text ? 'EXTRACTED TEXT OF THE FILE:\n' + content.text.slice(0, 60000) : ''}
+${content.images.length ? `${content.images.length} image(s) of the file are attached — read them carefully (handwriting, strike-throughs, smudges, stamps, footnotes, certificates).` : ''}
+
+RULES
+- Output exactly one entry per RFQ line id above, in order.
+- Match supplier rows to our lines by size (suppliers may use inches: 1 in = 25.4 mm), ply, item type and item numbers. Their codes and row order may differ from ours.
+- status: "quoted" | "not_quoted" (not mentioned) | "regret" (explicitly declined) | "refers_to_previous" (e.g. "same as last year", price not given).
+- If one price is stated for a group (e.g. "₹42/kg for the 5-ply"), apply it to every matching line, status "quoted", and set needs_review=true with a note explaining the assumption.
+- price: the number as written, in the supplier's currency. currency: ISO code (INR, USD...).
+- unit_basis: "each" (per box/pc/nos), "kg" or "tonne". unit_count: how many of those units the price covers (per 1000 nos → 1000; per hundred → 100; per MT → basis "tonne", count 1).
+- price_includes_gst: true/false/null for this line.
+- read_confidence 0–1: how sure the number is read correctly (handwritten, struck-through, smudged, blurry → lower). match_confidence 0–1: how sure it is the same item as our line.
+- evidence: shortest exact supporting text (max 120 chars). source: where (e.g. "Sheet Quotation row 14", "Page 1 table, item 7", "¶3", "photo row 19").
+- needs_review: true if a careful buyer should check this cell. notes: one short sentence on anything unusual (handwritten correction, smudge, inferred match, group price applied...).
+- Capture EVERY discount, including footnotes, with its condition. conditional=true if it depends on anything (order value, volume, award share...).
+- Questionnaire: also read attached certificates. iso_cert_valid_until as YYYY-MM-DD if a validity date is visible. answered=false if the supplier did not answer the questionnaire.
+
+Return ONLY this JSON (no prose):
+{"vendor_name":"","document_summary":"one line","currency":"INR","prices_include_gst":false,"gst_rate_pct":18,"gst_evidence":"",
+"freight":"included|extra|unclear","freight_evidence":"","payment_terms_days":null,"validity":"","lead_time_days":null,
+"discounts":[{"pct":0,"conditional":true,"condition":"","min_annual_order_value_inr":null,"applies_to":"all","evidence":""}],
+"previous_reference":{"present":false,"text":""},
+"lines":[{"line_id":"L01","status":"quoted","price":0,"currency":"INR","unit_basis":"each","unit_count":1,"price_includes_gst":null,"vendor_item_text":"","evidence":"","source":"","read_confidence":0.95,"match_confidence":0.95,"needs_review":false,"notes":""}],
+"questionnaire":{"answered":true,"answers":[{"q_id":"Q1","answer":"","evidence":""}],"iso_claimed":null,"iso_cert_valid_until":null,"iso_evidence":"","food_grade":null,"test_report_every_batch":null,"capacity_mt_per_month":null,"defect_rate_pct":null,"distance_km":null},
+"warnings":["anything the buyer must know, e.g. contradictions between claims and attachments"]}`;
+}
+async function ingest(vname, file) {
+  if (!S.rfq.questionnaire.length) S.rfq.questionnaire = BUYER.questionnaire.map(q => ({id:q.id, text:q.text}));
+  const v = S.vendors[vname] = {name:vname, fileName:file.name, status:'reading file', progress:5, day:VENDOR_FILES[vname]?.day};
+  delete v.ext; render();
+  try {
+    const content = await readFile(file); PREVIEWS[vname] = {kind:content.kind, ...content.preview}; v.kind = content.kind;
+    if (content.images.length && !AI_IMAGES) throw new Error('Image reading is not available in this view');
+    v.status = 'Claude is reading'; v.progress = 15; render();
+    const est = 9000;
+    const ext = await askJSON(extractionPrompt(vname, file.name, content), {images:content.images, onLen:n => { v.progress = Math.min(95, 15 + 80 * n / est); const el = document.getElementById('pg-' + cssId(vname)); if (el) el.style.width = v.progress + '%'; }});
+    if (!Array.isArray(ext.lines)) throw new Error('Unexpected reply shape');
+    v.ext = ext; v.status = 'read'; v.progress = 100;
+  } catch (e) { v.status = 'error'; v.error = e.message || e.code || String(e); }
+  render();
+}
+const cssId = s => s.replace(/\W/g, '');
+const FMT = {xlsx:['XLS','#107c41'], xls:['XLS','#107c41'], csv:['CSV','#107c41'], pdf:['PDF','#c8102e'], docx:['DOC','#185abd'], jpg:['IMG','#c26a00'], jpeg:['IMG','#c26a00'], png:['IMG','#c26a00'], webp:['IMG','#c26a00'], txt:['MAIL','#4b5470'], eml:['MAIL','#4b5470']};
+const badge = (file, small) => { const [l, c] = FMT[String(file || '').split('.').pop().toLowerCase()] || ['FILE', '#4b5470']; return `<span class="fb ${small ? 's' : ''}" style="--c:${c}">${l}</span>`; };
+function thumbHTML(n) {
+  const p = PREVIEWS[n], v = S.vendors[n] || {};
+  if (p?.urls?.[0]) return `<img src="${esc(p.urls[0])}" alt="">`;
+  if (p?.grids?.[0]) return `<table>${p.grids[0].rows.filter(r => r.some(c => c !== '')).slice(0, 9).map(r => `<tr>${r.slice(0, 5).map(c => `<td>${esc(String(c).slice(0, 22))}</td>`).join('')}</tr>`).join('')}</table>`;
+  if (p?.text) return `<pre>${esc(p.text.slice(0, 420))}</pre>`;
+  return `<div class="ph">${v.ext ? 'Read ✓ — open "View original" to see the file' : `Arrived on day ${VENDOR_FILES[n]?.day ?? '–'} · not read yet`}</div>`;
+}
+async function ingestAllSamples() {
+  if (!S.rfq.lines.length) useLastYear();
+  const names = BUYER.vendors_invited.filter(n => !S.vendors[n]?.ext);
+  let i = 0; const worker = async () => { while (i < names.length) { const n = names[i++]; try { await ingest(n, await sampleFile(n)); } catch (e) { S.vendors[n] = {name:n, status:'error', error:e.message}; render(); } } };
+  await Promise.all([worker(), worker()]);
+}
+function viewReplies() {
+  const ready = S.rfq.lines.length;
+  $('#view').innerHTML = `<div class="head"><div><div class="eyebrow">Step 2 · Read</div><h2>Vendors replied however they liked</h2>
+  <p class="lead">Five replies in five formats, and nobody used our template. Claude reads each one as it is, with no retyping, and maps it to our ${ready || 30} lines. Drop your own file on any vendor to test it live.</p></div>
+  <div class="flow">${['x.xlsx', 'x.pdf', 'x.docx', 'x.jpg', 'x.txt'].map(f => badge(f, true)).join('')}<span class="arr">→</span><span class="pill">one table · same lines, units, currency</span></div></div>
+  <div class="row" style="margin-bottom:16px"><button class="btn pri" id="all" ${AI ? '' : 'disabled'}>Read all 5 replies</button>
+   ${!ready ? '<span class="small mut">No RFQ yet — this will use last year\'s 30 lines.</span>' : ''}
+   ${window.__libErr.length ? `<span class="small err">Some file readers failed to load: ${esc(window.__libErr.join(', '))}</span>` : ''}</div>
+  <div class="vgrid">${BUYER.vendors_invited.map(n => vendorCard(n)).join('')}</div>`;
+  $('#all').onclick = ingestAllSamples;
+  document.querySelectorAll('[data-sample]').forEach(b => b.onclick = async () => { const n = b.dataset.sample; if (!S.rfq.lines.length) useLastYear(); try { await ingest(n, await sampleFile(n)); } catch (e) { S.vendors[n] = {name:n, status:'error', error:e.message}; render(); } });
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => showOriginal(b.dataset.view));
+  document.querySelectorAll('.drop').forEach(d => {
+    const n = d.dataset.v, inp = d.querySelector('input');
+    inp.onchange = () => inp.files[0] && (S.rfq.lines.length || useLastYear(), ingest(n, inp.files[0]));
+    d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over');
+    d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) { if (!S.rfq.lines.length) useLastYear(); ingest(n, f); } };
+  });
+}
+function vendorCard(n) {
+  const v = S.vendors[n] || {}, x = v.ext, vf = VENDOR_FILES[n];
+  const cells = x ? vendorCells(n) : [];
+  const quoted = cells.filter(c => c.unit_price != null).length, need = cells.filter(c => c.needs && !c.reviewed).length;
+  const q = x ? quality(n) : null, busy = v.status && v.status !== 'read' && v.status !== 'error';
+  return `<article class="card vcard ${busy ? 'reading' : ''}">
+   <div class="vtop">${badge(v.fileName || vf?.file)}<div class="sp"><h3>${esc(n)}</h3><div class="fmt">${esc(v.fileName || vf?.file || '')}</div></div>${vf ? `<span class="pill mut">Day ${vf.day}</span>` : ''}</div>
+   <div class="thumb">${thumbHTML(n)}</div>
+   ${busy ? `<div class="small">${esc(v.status)}…</div><div class="bar"><i id="pg-${cssId(n)}" style="width:${v.progress || 5}%"></i></div>` : ''}
+   ${v.status === 'error' ? `<div class="small err">Couldn't read: ${esc(v.error)}</div>` : ''}
+   ${x ? `<div class="small">${esc(x.document_summary || '')}</div>
+     <div class="row small"><span class="pill">${quoted}/${S.rfq.lines.length} priced</span>${need ? `<span class="pill warn">${need} to review</span>` : '<span class="pill ok">no open flags</span>'}<span class="pill ${q.cls}">${q.status}</span></div>
+     ${(x.warnings || []).slice(0, 2).map(w => `<div class="small" style="color:var(--warn)">⚠ ${esc(w)}</div>`).join('')}` : ''}
+   <div class="row">${v.ext || v.status === 'error' || !v.status ? `<button class="btn sm ${v.ext ? '' : 'pri'}" data-sample="${esc(n)}" ${AI ? '' : 'disabled'}>${v.ext ? 'Re-read' : 'Read this reply'}</button>` : ''}
+    ${PREVIEWS[n] || v.ext ? `<button class="btn sm" data-view="${esc(n)}">View original</button>` : ''}</div>
+   <label class="drop" data-v="${esc(n)}">Drop or choose your own file<input type="file" hidden accept=".xlsx,.xls,.csv,.pdf,.docx,.jpg,.jpeg,.png,.webp,.txt,.eml"></label>
+  </article>`;
+}
+async function showOriginal(n) {
+  if (!PREVIEWS[n] && VENDOR_FILES[n] && S.vendors[n]?.fileName === VENDOR_FILES[n].file) { try { const c = await readFile(await sampleFile(n)); PREVIEWS[n] = {kind:c.kind, ...c.preview}; } catch (e) {} }
+  const p = PREVIEWS[n]; if (!p) { modal('<p>Original file not available in this session — re-load it on the Vendor replies step.</p>'); return; }
+  let h = `<h2>${esc(n)} — original ${esc(p.kind)}</h2><div class="preview" style="margin-top:12px">`;
+  if (p.urls) h += p.urls.map(u => `<img src="${esc(u)}" alt="Page of the vendor's reply">`).join('');
+  if (p.text) h += `<pre>${esc(p.text)}</pre>`;
+  if (p.grids) h += p.grids.map(g => `<h3>Sheet: ${esc(g.sn)}</h3><div class="scroll"><table class="small">${g.rows.map((r, i) => `<tr><td class="mut">${i + 1}</td>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`).join('');
+  modal(h + '</div>');
+}
+
+/* ============================================================ 7. normalisation — CODE does the maths, every step is recorded */
+function vendorCells(n) { return S.rfq.lines.map(l => normCell(n, l)); }
+function normCell(n, line) {
+  const v = S.vendors[n], E = v?.ext, A = S.assumptions, ex = E?.lines?.find(x => x.line_id === line.id);
+  const key = n + '|' + line.id, ov = S.overrides[key];
+  const c = {vendor:n, line_id:line.id, status:'not_quoted', unit_price:null, cond_price:null, steps:[], flags:[], conf:1, needs:false, reviewed:!!ov,
+    evidence:ex?.evidence || '', source:ex?.source || '', vendor_text:ex?.vendor_item_text || '', raw:null};
+  const done = () => {
+    if (ov) { if (ov.value != null) { c.unit_price = c.cond_price = ov.value; c.status = 'buyer_set'; c.steps.push(`Buyer set ${inr(ov.value)} per ${line.uom}${ov.note ? ' — ' + ov.note : ''}`); }
+      else c.steps.push('Buyer reviewed and accepted this value'); c.needs = false; }
+    return c; };
+  if (!E) return c;
+  if (!ex || ex.status === 'not_quoted' || ex.status === 'regret') {
+    c.status = ex?.status === 'regret' ? 'regret' : 'not_quoted';
+    c.steps.push(c.status === 'regret' ? 'Vendor explicitly declined this item' : 'No price for this line anywhere in the reply');
+    if (ex?.notes) c.flags.push({lvl:'info', t:ex.notes});
+    return done();
+  }
+  if (ex.status === 'refers_to_previous') {
+    const ly = BUYER.item_master.find(l => l.id === line.id);
+    if (ly && ly.last_year_vendor === n) {
+      c.status = 'from_last_year'; c.unit_price = c.cond_price = ly.last_year_price_inr; c.conf = .7; c.needs = true;
+      c.steps.push(`Vendor wrote: "${E.previous_reference?.text || 'same as last year'}"`, `Last year ${n} supplied this line at ${inr(ly.last_year_price_inr)} per ${line.uom} (${ly.last_year_basis}) → carried forward`);
+      c.flags.push({lvl:'warn', t:"Price carried forward from last year's PO — confirm with vendor"});
+      if (E.freight === 'extra') c.flags.push({lvl:'warn', t:'Last year\'s price was delivered; this year the vendor says "freight extra" — confirm basis'});
+    } else {
+      c.status = 'unresolved'; c.conf = 0; c.needs = true;
+      c.steps.push(`Vendor wrote: "${E.previous_reference?.text || 'same as last year'}"`, `But last year this line was bought from ${ly?.last_year_vendor || 'someone else'} — there is no ${n} price to carry forward`);
+      c.flags.push({lvl:'bad', t:'"Same as last year" cannot be resolved for this line'});
+    }
+    return done();
+  }
+  if (ex.price == null || isNaN(+ex.price)) { c.status = 'unresolved'; c.conf = 0; c.needs = true; c.steps.push('Item is mentioned but no readable price'); c.flags.push({lvl:'bad', t:ex.notes || 'Price unreadable'}); return done(); }
+  let p = +ex.price; const cur = (ex.currency || E.currency || 'INR').toUpperCase(), cnt = +ex.unit_count || 1, basis = (ex.unit_basis || 'each').toLowerCase();
+  const bLabel = basis === 'each' ? (line.uom === 'kg' ? 'piece' : line.uom) : basis;
+  c.raw = {price:+ex.price, currency:cur, unit:`per ${cnt > 1 ? cnt.toLocaleString('en-IN') + ' ' : ''}${basis === 'each' ? 'pcs' : basis}`};
+  c.steps.push(`Read: ${money(p, cur)} ${c.raw.unit}`);
+  if (cnt !== 1) { p = p / cnt; c.steps.push(`÷ ${cnt.toLocaleString('en-IN')} → ${money(p, cur)} per ${bLabel}`); }
+  if (cur !== 'INR') {
+    const r = +A.fx[cur]; if (!r) { c.status = 'cannot_compare'; c.needs = true; c.flags.push({lvl:'bad', t:`No exchange rate for ${cur}`}); return done(); }
+    p = p * r; c.steps.push(`× ${r} (${cur}→INR, assumed rate — edit above) → ${inr(p)}`); c.flags.push({lvl:'info', t:`Quoted in ${cur}; converted at ${r}`});
+  }
+  const incl = ex.price_includes_gst ?? E.prices_include_gst;
+  if (incl === true) { const g = +(E.gst_rate_pct || A.gst); p = p / (1 + g / 100); c.steps.push(`÷ ${(1 + g / 100).toFixed(2)} to remove ${g}% GST (quoted GST-inclusive) → ${inr(p)} ex-GST`); }
+  const w = (line.approx_weight_g || 0) / 1000;
+  if (line.uom === 'kg') {
+    if (basis === 'tonne') { p = p / 1000; c.steps.push(`÷ 1,000 kg per tonne → ${inr(p)} per kg`); }
+    else if (basis !== 'kg') { c.status = 'cannot_compare'; c.needs = true; c.unit_price = null; c.flags.push({lvl:'bad', t:'Priced per piece but we buy this per kg — cannot compare without the piece weight'}); return done(); }
+  } else if (basis === 'kg' || basis === 'tonne') {
+    if (!w) { c.status = 'cannot_compare'; c.needs = true; c.flags.push({lvl:'bad', t:'Priced by weight but no weight known for this item'}); return done(); }
+    const perKg = basis === 'tonne' ? p / 1000 : p; if (basis === 'tonne') c.steps.push(`÷ 1,000 → ${inr(perKg)} per kg`);
+    p = perKg * w; c.conf *= .85; c.steps.push(`× ${w.toFixed(3)} kg per ${line.uom} (RFQ approx. weight) → ${inr(p)} per ${line.uom}`);
+    c.flags.push({lvl:'info', t:'Per-kg price converted with our approximate weight — actual box weight can differ'});
+  }
+  if (E.freight === 'extra' || E.freight === 'unclear') { p = p * (1 + A.freight / 100); c.steps.push(`+ ${A.freight}% freight (assumed; vendor: ${E.freight === 'extra' ? 'freight extra' : 'freight unclear'}) → ${inr(p)} landed`); c.flags.push({lvl:'info', t:`Freight ${E.freight} — ${A.freight}% assumed`}); }
+  else c.steps.push('Freight included (delivered Chakan)');
+  let cp = p;
+  for (const d of E.discounts || []) {
+    if (!d || !d.pct) continue; const applies = d.applies_to === 'all' || !d.applies_to || (Array.isArray(d.applies_to) && d.applies_to.includes(line.id));
+    if (!applies) continue;
+    if (d.conditional) { cp = cp * (1 - d.pct / 100); c.steps.push(`${d.pct}% discount is conditional (${d.condition || 'see terms'}) — NOT applied here; award scenarios apply it only if the condition is met`); }
+    else { p = p * (1 - d.pct / 100); cp = cp * (1 - d.pct / 100); c.steps.push(`− ${d.pct}% discount (${d.condition || 'unconditional'}) → ${inr(p)}`); }
+  }
+  c.unit_price = p; c.cond_price = cp; c.status = 'quoted';
+  c.conf = Math.min(c.conf, ex.read_confidence ?? 1, ex.match_confidence ?? 1);
+  if (ex.notes) c.flags.push({lvl:ex.needs_review ? 'warn' : 'info', t:ex.notes});
+  if (ex.needs_review || c.conf < .8) c.needs = true;
+  if ((ex.match_confidence ?? 1) < .8) c.flags.push({lvl:'warn', t:`Item match uncertain (${Math.round(ex.match_confidence * 100)}%)`});
+  if ((ex.read_confidence ?? 1) < .8) c.flags.push({lvl:'warn', t:`Number may be misread (${Math.round(ex.read_confidence * 100)}%)`});
+  return done();
+}
+function quality(n) {
+  const E = S.vendors[n]?.ext, q = E?.questionnaire;
+  if (!q || q.answered === false) return {status:'Unknown', cls:'mut', cleared:false, reasons:['Questionnaire not returned']};
+  const reasons = []; let conflict = false;
+  const vu = q.iso_cert_valid_until ? new Date(q.iso_cert_valid_until) : null;
+  if (q.iso_claimed !== true) reasons.push('No ISO 9001');
+  else if (vu && vu < TODAY) { conflict = true; reasons.push(`Says ISO "Yes" but the attached certificate expired on ${q.iso_cert_valid_until}`); }
+  if (q.test_report_every_batch !== true) reasons.push('No test report with every batch');
+  if (q.defect_rate_pct == null) reasons.push('Defect rate not stated'); else if (+q.defect_rate_pct > 1) reasons.push(`Defect rate ${q.defect_rate_pct}% (limit 1%)`);
+  if (conflict) return {status:'Conflict', cls:'bad', cleared:false, reasons};
+  if (reasons.length) return {status:'Not cleared', cls:'bad', cleared:false, reasons};
+  return {status:'Quality cleared', cls:'ok', cleared:true, reasons:['ISO valid, test reports every batch, defect ≤ 1%']};
+}
+const anyRead = () => Object.values(S.vendors).some(v => v.ext);
+const readVendors = () => BUYER.vendors_invited.filter(n => S.vendors[n]?.ext);
+function reviewQueue() { if (!S.rfq.lines.length) return []; return readVendors().flatMap(n => vendorCells(n).filter(c => c.needs && !c.reviewed)); }
+
+/* ============================================================ 8. STEP 3 — comparison grid, drawer, review queue, clarification emails */
+function viewCompare() {
+  const vs = readVendors(), A = S.assumptions;
+  if (!vs.length) { $('#view').innerHTML = `<h2>Nothing to compare yet</h2><p class="lead">Read the vendor replies first.</p><button class="btn pri" id="g2">Go to vendor replies</button>`; $('#g2').onclick = () => { S.step = 2; render(); }; return; }
+  const grid = Object.fromEntries(vs.map(n => [n, vendorCells(n)]));
+  const Q = Object.fromEntries(vs.map(n => [n, quality(n)]));
+  const queue = reviewQueue();
+  const byV = {}; queue.forEach(c => (byV[c.vendor] = byV[c.vendor] || []).push(c));
+  const lyTotal = S.rfq.lines.reduce((s, l) => s + (l.last_year_price_inr || 0) * l.qty, 0);
+  let bestTot = 0, bestLY = 0, covered = 0;
+  for (const l of S.rfq.lines) { const pr = vs.filter(n => Q[n].cleared).map(n => grid[n].find(c => c.line_id === l.id)).filter(c => c && c.unit_price != null).map(c => c.unit_price);
+    if (pr.length) { covered++; bestTot += Math.min(...pr) * l.qty; bestLY += (l.last_year_price_inr || 0) * l.qty; } }
+  const clearedN = vs.filter(n => Q[n].cleared).length;
+  $('#view').innerHTML = `<div class="head"><div><div class="eyebrow">Step 3 · Compare & review</div><h2>${S.rfq.lines.length} lines × ${vs.length} vendors, on one basis</h2>
+  <p class="lead">Code converts every price to <b>₹ per our unit, excluding GST, delivered to Chakan</b>. Click any cell to see where the number came from and each step applied to it.</p></div></div>
+  <div class="kpis">
+   <div class="card kpi"><span>Last year's spend, these lines</span><b>${big(lyTotal)}</b></div>
+   <div class="card kpi accent"><span>Best price among quality-cleared vendors (${covered}/${S.rfq.lines.length} lines)</span><b>${big(bestTot)}</b></div>
+   <div class="card kpi"><span>vs last year on the same lines</span><b style="color:var(${bestTot <= bestLY ? '--ok' : '--bad'})">${bestLY ? (bestTot <= bestLY ? '−' : '+') + Math.abs(100 * (bestTot - bestLY) / bestLY).toFixed(1) + '%' : '—'}</b></div>
+   <div class="card kpi"><span>Cells that need your eyes</span><b style="color:var(${queue.length ? '--warn' : '--ok'})">${queue.length}</b></div>
+   <div class="card kpi"><span>Vendors that cleared quality</span><b>${clearedN} of ${vs.length}</b></div>
+  </div>
+  <details class="card queue ${queue.length ? '' : 'clear'}" ${queue.length ? 'open' : ''}><summary>${queue.length ? `${queue.length} cells need your eyes before you award` : '✓ Review queue is clear'}</summary>
+   ${Object.entries(byV).map(([n, cs]) => `<div class="qv"><div class="row" style="justify-content:space-between"><b>${esc(n)} · ${cs.length}</b>
+     <div class="row"><button class="btn sm" data-acc="${esc(n)}">Accept all ${cs.length} as read</button><button class="btn sm pri" data-mail="${esc(n)}" ${AI ? '' : 'disabled'}>Draft clarification email</button></div></div>
+     ${cs.slice(0, 8).map(c => `<div class="qi"><button class="btn sm" data-open="${esc(c.vendor)}|${c.line_id}">${c.line_id}</button><span>${esc((c.flags.find(f => f.lvl !== 'info') || c.flags[0] || {t:'Low confidence'}).t)}</span></div>`).join('')}
+     ${cs.length > 8 ? `<div class="small mut">…and ${cs.length - 8} more of the same kind</div>` : ''}</div>`).join('')}
+  </details>
+  <div class="card assump"><div class="ah">Assumptions &amp; filters applied to the table below</div>
+   <label>USD → INR<input type="number" step="0.05" id="fx" value="${A.fx.USD}"></label>
+   <label>Freight when "extra" (%)<input type="number" step="0.5" id="fr" value="${A.freight}"></label>
+   <label>GST rate removed from GST-inclusive quotes (%)<input type="number" step="1" id="gst" value="${A.gst}"></label>
+   <label style="flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)"><input type="checkbox" id="oc" ${A.onlyCleared ? 'checked' : ''}> Highlight best among quality-cleared vendors only</label>
+   <div class="legend"><span><i style="background:var(--okBg)"></i>best</span><span><i style="background:var(--h1)"></i>≤5% dearer</span><span><i style="background:var(--h2)"></i>≤15%</span><span><i style="background:var(--h3)"></i>&gt;15%</span><span><i style="background:#eab308;border-radius:9px;width:10px;height:10px;border:0"></i>needs eyes</span><span><i style="background:#7c3aed;border-radius:2px;width:10px;height:10px;border:0"></i>can't trust yet</span><span><i style="background:#16a34a;border-radius:9px;width:10px;height:10px;border:0"></i>you reviewed</span></div>
+  </div>
+  <div class="scroll card" style="max-height:70vh;overflow:auto"><table class="grid">
+   <thead><tr><th class="ln">Line</th>${vs.map(n => { const cs = grid[n]; const pr = cs.filter(c => c.unit_price != null); const tot = pr.reduce((s, c) => s + c.unit_price * S.rfq.lines.find(l => l.id === c.line_id).qty, 0);
+     return `<th class="vh"><button class="vn" data-vend="${esc(n)}" title="Terms, questionnaire, warnings">${badge(S.vendors[n].fileName, true)}<span>${esc(n)}</span></button><small>${pr.length}/${cs.length} lines priced</small><small>${big(tot)} on priced lines</small><span class="pill ${Q[n].cls}" title="${esc(Q[n].reasons.join('; '))}">${Q[n].status}</span></th>`; }).join('')}<th>Last year</th></tr></thead>
+   <tbody>${S.rfq.lines.map(l => {
+     const cells = vs.map(n => grid[n].find(c => c.line_id === l.id));
+     const pool = cells.filter(c => c.unit_price != null && (!A.onlyCleared || Q[c.vendor].cleared));
+     const best = pool.length ? Math.min(...pool.map(c => c.unit_price)) : null;
+     return `<tr><td class="ln"><b>${l.id}</b> ${esc(l.description)}<br><span class="small mut">${esc(l.size)} · ${l.qty.toLocaleString('en-IN')} ${l.uom}</span></td>
+     ${cells.map(c => cellHTML(c, best)).join('')}<td class="num small mut">${inr(l.last_year_price_inr)}<br>${esc((l.last_year_vendor || '').split(' ')[0])}</td></tr>`; }).join('')}</tbody></table></div>`;
+  $('#fx').onchange = e => { A.fx.USD = +e.target.value || A.fx.USD; render(); };
+  $('#fr').onchange = e => { A.freight = +e.target.value; render(); };
+  $('#gst').onchange = e => { A.gst = +e.target.value || A.gst; render(); };
+  $('#oc').onchange = e => { A.onlyCleared = e.target.checked; render(); };
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openCell(...b.dataset.open.split('|')));
+  document.querySelectorAll('td[data-c]').forEach(td => td.onclick = () => openCell(...td.dataset.c.split('|')));
+  document.querySelectorAll('[data-vend]').forEach(b => b.onclick = () => openVendor(b.dataset.vend));
+  document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { (byV[b.dataset.acc] || []).forEach(c => S.overrides[c.vendor + '|' + c.line_id] = {accepted:true}); render(); });
+  document.querySelectorAll('[data-mail]').forEach(b => b.onclick = () => draftEmail(b.dataset.mail, byV[b.dataset.mail] || []));
+}
+function cellHTML(c, best) {
+  const d = `data-c="${esc(c.vendor)}|${c.line_id}"`;
+  const dot = c.reviewed ? '<span class="dot v"></span>' : c.needs ? `<span class="dot ${c.conf === 0 || c.flags.some(f => f.lvl === 'bad') ? 'r' : ''}"></span>` : '';
+  if (c.unit_price == null) {
+    const lab = {not_quoted:'Not quoted', regret:'Declined', unresolved:'? Unresolved', cannot_compare:"Can't compare"}[c.status] || '—';
+    return `<td class="cell ${c.status === 'unresolved' || c.status === 'cannot_compare' ? 'bad' : 'nq'}" ${d}>${dot}${lab}</td>`;
+  }
+  const isBest = best != null && Math.abs(c.unit_price - best) < 1e-9;
+  const pct = best ? 100 * (c.unit_price / best - 1) : null;
+  const heat = isBest ? 'best' : pct == null ? '' : pct <= 5 ? 'h1' : pct <= 15 ? 'h2' : 'h3';
+  const cf = `<span class="cf"><u class="${c.conf < .6 ? 'vlo' : c.conf < .85 ? 'lo' : ''}" style="width:${Math.round(c.conf * 100)}%"></u></span>`;
+  const sub = c.raw && c.raw.currency !== 'INR' ? `${c.raw.currency} ${c.raw.price}` : c.status === 'from_last_year' ? 'last year\'s price' : c.raw && c.raw.unit !== 'per pcs' ? esc(c.raw.unit) : '';
+  return `<td class="cell ${heat}" ${d} title="Confidence ${Math.round(c.conf * 100)}%${pct > 0 ? ' · ' + pct.toFixed(1) + '% above best' : ''}">${dot}${inr(c.unit_price)}${sub ? `<small>${sub}</small>` : ''}${cf}</td>`;
+}
+function openCell(n, lid) {
+  const line = S.rfq.lines.find(l => l.id === lid), c = normCell(n, line);
+  const dr = $('#drawer'); dr.hidden = false;
+  dr.innerHTML = `<div class="row" style="justify-content:space-between"><span class="pill">${esc(n)}</span><button class="btn sm" id="dc">Close</button></div>
+  <h3 style="margin-top:10px">${lid} · ${esc(line.description)}</h3><div class="small mut">${esc(line.size)} · ${esc(line.paper)} · we buy per ${line.uom}</div>
+  <div class="stat"><div><b>${inr(c.unit_price)}</b>per ${line.uom}, landed ex-GST</div><div><b>${Math.round(c.conf * 100)}%</b>confidence</div><div><b>${esc(c.status.replace(/_/g, ' '))}</b>status</div></div>
+  ${c.flags.length ? `<h4>Flags</h4>${c.flags.map(f => `<div class="small" style="color:var(${f.lvl === 'bad' ? '--bad' : f.lvl === 'warn' ? '--warn' : '--mut'})">● ${esc(f.t)}</div>`).join('')}` : ''}
+  <h4 style="margin-top:12px">Where it came from</h4>
+  ${c.vendor_text ? `<div class="small">Vendor's item: <b>${esc(c.vendor_text)}</b></div>` : ''}
+  <div class="small mut">${esc(c.source || '—')}</div>${c.evidence ? `<div class="ev">${esc(c.evidence)}</div>` : ''}
+  <button class="btn sm" id="vo" style="margin-top:6px">View original file</button>
+  <h4 style="margin-top:14px">How the number was built</h4><ol class="steps-list small">${c.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+  <h4 style="margin-top:14px">Your call</h4>
+  <div class="row"><button class="btn sm" id="ac">✓ Looks right</button><input type="number" step="0.01" id="ovv" placeholder="Set ₹ per ${line.uom}" style="width:150px"><button class="btn sm" id="ovs">Set value</button>
+  ${S.overrides[n + '|' + lid] ? '<button class="btn sm" id="ovc">Undo my review</button>' : ''}</div>`;
+  $('#dc').onclick = closeDrawer; $('#vo').onclick = () => showOriginal(n);
+  $('#ac').onclick = () => { S.overrides[n + '|' + lid] = {accepted:true}; render(); openCell(n, lid); };
+  $('#ovs').onclick = () => { const v = parseFloat($('#ovv').value); if (!isNaN(v)) { S.overrides[n + '|' + lid] = {value:v, note:'set by buyer'}; render(); openCell(n, lid); } };
+  if ($('#ovc')) $('#ovc').onclick = () => { delete S.overrides[n + '|' + lid]; render(); openCell(n, lid); };
+}
+function openVendor(n) {
+  const E = S.vendors[n].ext, q = quality(n), dr = $('#drawer'); dr.hidden = false;
+  dr.innerHTML = `<div class="row" style="justify-content:space-between"><h3>${esc(n)}</h3><button class="btn sm" id="dc">Close</button></div>
+  <p class="small">${esc(E.document_summary || '')}</p><span class="pill ${q.cls}">${q.status}</span><ul class="small">${q.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+  <h4>Commercial terms as read</h4><table class="small">
+   <tr><td>Currency</td><td>${esc(E.currency)}</td></tr><tr><td>GST</td><td>${E.prices_include_gst ? 'Included in prices' : 'Extra'} ${E.gst_rate_pct ? '(' + E.gst_rate_pct + '%)' : ''}<br><span class="mut">${esc(E.gst_evidence)}</span></td></tr>
+   <tr><td>Freight</td><td>${esc(E.freight)}<br><span class="mut">${esc(E.freight_evidence)}</span></td></tr>
+   <tr><td>Payment</td><td>${E.payment_terms_days ?? '—'} days ${E.payment_terms_days && E.payment_terms_days < 60 ? '<span class="pill warn">below our 60</span>' : ''}</td></tr>
+   <tr><td>Lead time</td><td>${E.lead_time_days ?? '—'} days</td></tr><tr><td>Validity</td><td>${esc(E.validity || '—')}</td></tr>
+   ${(E.discounts || []).filter(d => d && d.pct).map(d => `<tr><td>Discount</td><td>${d.pct}% ${d.conditional ? '<span class="pill warn">conditional</span>' : ''}<br>${esc(d.condition)}<br><span class="mut">${esc(d.evidence)}</span></td></tr>`).join('')}</table>
+  <h4 style="margin-top:12px">Questionnaire answers</h4>${E.questionnaire?.answered === false ? '<p class="small mut">Not returned.</p>' : `<table class="small">${(E.questionnaire?.answers || []).map(a => `<tr><td>${esc(a.q_id)}</td><td>${esc(a.answer)}<br><span class="mut">${esc(a.evidence)}</span></td></tr>`).join('')}</table>`}
+  ${(E.warnings || []).length ? `<h4>Warnings</h4>${E.warnings.map(w => `<div class="small" style="color:var(--warn)">⚠ ${esc(w)}</div>`).join('')}` : ''}
+  <button class="btn sm" id="vo" style="margin-top:10px">View original file</button>`;
+  $('#dc').onclick = closeDrawer; $('#vo').onclick = () => showOriginal(n);
+}
+async function draftEmail(n, cells) {
+  modal(`<h2>Clarification email to ${esc(n)}</h2><p class="mut" id="em">Drafting…</p>`);
+  const items = cells.map(c => { const l = S.rfq.lines.find(x => x.line_id === c.line_id || x.id === c.line_id); return `- ${c.line_id} ${l.description} ${l.size}: ${c.flags.filter(f => f.lvl !== 'info').map(f => f.t).join('; ') || 'low confidence reading'}${c.evidence ? ` (you wrote: "${c.evidence}")` : ''}`; }).join('\n');
+  const q = quality(n);
+  try {
+    const r = await AI(`Draft a short, warm, professional email from Rahul Deshmukh (Category Buyer – Packaging, Sunrise Foods, Chakan) to ${n} about their quotation. Indian business English. Ask them to confirm or correct ONLY these points, grouped sensibly, as a numbered list they can answer inline. Do not accuse; assume honest ambiguity. Ask for a reply within 2 working days. Include a subject line on the first line as "Subject: ...".
+Points:
+${items}
+${!q.cleared ? 'Quality questionnaire issues: ' + q.reasons.join('; ') : ''}`, {modelTier:'quick', cache:false});
+    $('#mbody').innerHTML = `<h2>Clarification email to ${esc(n)}</h2><p class="small mut">Drafted by Claude from the ${cells.length} open review items. Sending is stubbed — copy it into your mail client.</p><pre class="ev" id="emt" style="font-family:Inter,sans-serif;font-size:14px">${esc(r.text)}</pre><button class="btn pri" id="cp">Copy email</button>`;
+    $('#cp').onclick = () => navigator.clipboard.writeText(r.text).then(() => $('#cp').textContent = 'Copied ✓', () => $('#cp').textContent = 'Select the text and copy');
+  } catch (e) { $('#em').textContent = 'Could not draft: ' + (e.message || e.code); }
+}
+
+/* ============================================================ 9. STEP 4 — ask the data (agent writes SQL / runs scenarios; code computes) */
+function buildTables(over = {}) {
+  const A = Object.assign({}, S.assumptions, over, {fx:Object.assign({}, S.assumptions.fx, over.fx || {})});
+  const saved = S.assumptions; S.assumptions = A;
+  const vs = readVendors();
+  const lines = S.rfq.lines.map(l => ({line_id:l.id, description:l.description, item_group:BUYER.item_master.find(x => x.id === l.id)?.group, ply:l.ply, size:l.size, uom:l.uom, annual_qty:l.qty, approx_weight_kg:l.approx_weight_g ? l.approx_weight_g / 1000 : null, last_year_price:l.last_year_price_inr, last_year_vendor:l.last_year_vendor, last_year_value:(l.last_year_price_inr || 0) * l.qty}));
+  const quotes = vs.flatMap(n => vendorCells(n).map(c => { const l = S.rfq.lines.find(x => x.id === c.line_id);
+    return {line_id:c.line_id, vendor:c.vendor, status:c.status, unit_price:c.unit_price, unit_price_if_conditional_discount:c.cond_price, annual_qty:l.qty, annual_value:c.unit_price == null ? null : c.unit_price * l.qty,
+      confidence:+c.conf.toFixed(2), needs_review:c.needs && !c.reviewed, buyer_reviewed:c.reviewed, original_price:c.raw?.price ?? null, original_currency:c.raw?.currency ?? null, original_unit:c.raw?.unit ?? null, flags:c.flags.map(f => f.t).join(' | ')}; }));
+  const vendors = vs.map(n => { const E = S.vendors[n].ext, q = quality(n), Qn = E.questionnaire || {}; const cd = (E.discounts || []).find(d => d && d.pct && d.conditional);
+    return {vendor:n, reply_format:S.vendors[n].kind, quality_status:q.status, quality_cleared:q.cleared, quality_reasons:q.reasons.join('; '), iso_claimed:Qn.iso_claimed ?? null, iso_cert_valid_until:Qn.iso_cert_valid_until ?? null,
+      test_report_every_batch:Qn.test_report_every_batch ?? null, defect_rate_pct:Qn.defect_rate_pct ?? null, capacity_mt_per_month:Qn.capacity_mt_per_month ?? null, lead_time_days:E.lead_time_days ?? null,
+      payment_terms_days:E.payment_terms_days ?? null, distance_km:Qn.distance_km ?? null, currency:E.currency, freight_terms:E.freight, prices_include_gst:!!E.prices_include_gst,
+      lines_priced:quotes.filter(x => x.vendor === n && x.unit_price != null).length, conditional_discount_pct:cd?.pct ?? null, conditional_discount_min_order_inr:cd?.min_annual_order_value_inr ?? null, conditional_discount_terms:cd?.condition ?? null}; });
+  S.assumptions = saved;
+  return {lines, quotes, vendors};
+}
+function loadSQL(T) { if (!window.alasql) throw new Error('SQL engine failed to load'); for (const t of ['lines', 'quotes', 'vendors']) { alasql(`DROP TABLE IF EXISTS ${t}`); alasql(`CREATE TABLE ${t}`); alasql.tables[t].data = T[t].map(r => ({...r})); } if (!alasql.tables.award_last) { alasql('CREATE TABLE award_last'); alasql.tables.award_last.data = []; } }
+function runSQL(sql) {
+  if (!/^\s*(select|with)\b/i.test(sql) || /;\s*\S|\b(insert|update|delete|drop|create|alter)\b/i.test(sql)) throw new Error('Only a single SELECT is allowed');
+  return alasql(sql);
+}
+function scenario(p = {}) {
+  const over = {}; if (p.fx_usd_inr) over.fx = {USD:p.fx_usd_inr}; if (p.freight_pct != null) over.freight = p.freight_pct;
+  const T = buildTables(over); const notes = [];
+  const V = Object.fromEntries(T.vendors.map(v => [v.vendor, v]));
+  let elig = T.vendors.map(v => v.vendor);
+  const mode = p.eligible || 'quality_cleared';
+  if (Array.isArray(mode)) elig = elig.filter(v => mode.includes(v)); else if (mode === 'quality_cleared') elig = elig.filter(v => V[v].quality_cleared);
+  if (p.exclude_vendors) elig = elig.filter(v => !p.exclude_vendors.includes(v));
+  const ok = q => q.unit_price != null && elig.includes(q.vendor) && (!p.exclude_needs_review || !q.needs_review);
+  const award = {}, unaw = [];
+  for (const l of T.lines) { const c = T.quotes.filter(q => q.line_id === l.line_id && ok(q)).sort((a, b) => a.unit_price - b.unit_price); if (c[0]) award[l.line_id] = c[0]; else unaw.push(l.line_id); }
+  const val = () => Object.values(award).reduce((s, q) => s + q.annual_value, 0);
+  const share = v => Object.values(award).filter(q => q.vendor === v).reduce((s, q) => s + q.annual_value, 0);
+  if (p.max_share_pct) {
+    const cap = p.max_share_pct / 100;
+    for (let it = 0; it < 300; it++) {
+      const tot = val(); const heavy = elig.find(v => share(v) > cap * tot + 1); if (!heavy) break;
+      let bestMove = null;
+      for (const [lid, q] of Object.entries(award)) { if (q.vendor !== heavy) continue;
+        for (const alt of T.quotes.filter(x => x.line_id === lid && ok(x) && x.vendor !== heavy)) {
+          const after = share(alt.vendor) + alt.annual_value; if (after > cap * (tot - q.annual_value + alt.annual_value) + 1) continue;
+          const pen = (alt.annual_value - q.annual_value) / q.annual_value; if (!bestMove || pen < bestMove.pen) bestMove = {lid, alt, pen}; } }
+      if (!bestMove) { notes.push(`Could not bring ${heavy} under ${p.max_share_pct}% — not enough alternative quotes among eligible vendors`); break; }
+      award[bestMove.lid] = bestMove.alt;
+    }
+  }
+  if (p.apply_conditional_discounts !== false) for (const v of elig) { const d = V[v]; if (!d.conditional_discount_pct) continue; const s = share(v);
+    if (d.conditional_discount_min_order_inr && s >= d.conditional_discount_min_order_inr) { for (const [lid, q] of Object.entries(award)) if (q.vendor === v) award[lid] = {...q, unit_price:q.unit_price_if_conditional_discount, annual_value:q.unit_price_if_conditional_discount * q.annual_qty}; notes.push(`${v}'s ${d.conditional_discount_pct}% conditional discount applied (award ${big(s)} ≥ ${big(d.conditional_discount_min_order_inr)})`); }
+    else if (s > 0) notes.push(`${v}'s ${d.conditional_discount_pct}% discount NOT triggered (award ${big(s)} < ${big(d.conditional_discount_min_order_inr)})`); }
+  const total = val(); const lyCovered = T.lines.filter(l => award[l.line_id]).reduce((s, l) => s + l.last_year_value, 0);
+  const rows = T.lines.map(l => { const q = award[l.line_id]; return {line_id:l.line_id, description:l.description, vendor:q?.vendor ?? 'UNAWARDED', unit_price:q?.unit_price ?? null, annual_qty:l.annual_qty, annual_value:q?.annual_value ?? null, last_year_price:l.last_year_price, last_year_value:l.last_year_value, saving_vs_last_year:q ? l.last_year_value - q.annual_value : null, needs_review:q?.needs_review ?? null}; });
+  alasql('DROP TABLE IF EXISTS award_last'); alasql('CREATE TABLE award_last'); alasql.tables.award_last.data = rows;
+  const byVendor = elig.map(v => ({vendor:v, lines:rows.filter(r => r.vendor === v).length, value:share(v), share_pct:total ? +(100 * share(v) / total).toFixed(1) : 0})).filter(r => r.lines);
+  const reviewOpen = rows.filter(r => r.needs_review).map(r => r.line_id);
+  return {parameters:{eligible:elig, max_share_pct:p.max_share_pct ?? null, fx_usd_inr:over.fx?.USD ?? S.assumptions.fx.USD, freight_pct:over.freight ?? S.assumptions.freight},
+    total_annual_value_inr:Math.round(total), last_year_value_same_lines_inr:Math.round(lyCovered), saving_vs_last_year_inr:Math.round(lyCovered - total), saving_pct:lyCovered ? +(100 * (lyCovered - total) / lyCovered).toFixed(2) : null,
+    by_vendor:byVendor.map(r => ({...r, value:Math.round(r.value)})), unawarded_lines:unaw, awarded_lines_needing_review:reviewOpen, notes,
+    detail:'Line-level award stored in table award_last (line_id, description, vendor, unit_price, annual_qty, annual_value, last_year_price, last_year_value, saving_vs_last_year, needs_review)'};
+}
+const SCHEMA = `TABLES (AlaSQL — standard SQL; quote nothing special; booleans are true/false):
+lines(line_id, description, item_group, ply, size, uom, annual_qty, approx_weight_kg, last_year_price, last_year_vendor, last_year_value)
+quotes(line_id, vendor, status, unit_price, unit_price_if_conditional_discount, annual_qty, annual_value, confidence, needs_review, buyer_reviewed, original_price, original_currency, original_unit, flags)
+   unit_price = ₹ per our unit, landed (freight in), EXCLUDING GST, after unconditional discounts. NULL = not comparable (not quoted / declined / unresolved / can't compare). status in quoted|from_last_year|buyer_set|not_quoted|regret|unresolved|cannot_compare
+vendors(vendor, reply_format, quality_status, quality_cleared, quality_reasons, iso_claimed, iso_cert_valid_until, test_report_every_batch, defect_rate_pct, capacity_mt_per_month, lead_time_days, payment_terms_days, distance_km, currency, freight_terms, prices_include_gst, lines_priced, conditional_discount_pct, conditional_discount_min_order_inr, conditional_discount_terms)
+award_last(...) = line-level result of the most recent award_scenario call.`;
+function askTools(ctx) {
+  const T = buildTables(); loadSQL(T);
+  const log = (k, x) => ctx.work.push({k, x});
+  return [
+   {name:'query', description:'Run one read-only AlaSQL SELECT over lines, quotes, vendors, award_last (schema in the instructions). show (optional) presents the result to the buyer: "table" (needs title), "chart" = horizontal bars (needs title, label_column, value_column; value_format inr|pct|number), "excel" = a download (needs filename; reuse the same filename to add another sheet, named by sheet). Without show, rows come back only to you.',
+    inputSchema:{type:'object', properties:{sql:{type:'string'}, show:{type:'string', enum:['table', 'chart', 'excel']}, title:{type:'string'}, label_column:{type:'string'}, value_column:{type:'string'}, value_format:{type:'string', enum:['inr', 'pct', 'number']}, filename:{type:'string'}, sheet:{type:'string'}}, required:['sql']},
+    execute:({sql, show, title, label_column, value_column, value_format = 'inr', filename, sheet}) => {
+      const rows = runSQL(sql);
+      log(show ? `Query → ${show}${title ? ': ' + title : ''}${filename ? ': ' + filename : ''}` : 'Query', sql);
+      if (show === 'table') ctx.out.push({type:'table', title:title || 'Result', rows});
+      if (show === 'chart') ctx.out.push({type:'chart', title:title || 'Chart', rows, label_column, value_column, value_format});
+      if (show === 'excel') { const fn = (filename || 'export').replace(/\.xlsx$/i, '') + '.xlsx'; const sh = {name:(sheet || title || 'Sheet' + 1).slice(0, 31), rows};
+        const ex = ctx.out.find(o => o.type === 'export' && o.filename === fn); if (ex) ex.data.push(sh); else ctx.out.push({type:'export', filename:fn, data:[sh]}); }
+      return {row_count:rows.length, rows:rows.slice(0, show ? 20 : 200), shown:show || 'no'}; }},
+   {name:'award_scenario', description:'Compute an award: cheapest eligible vendor per line, optional cap on any vendor\'s share of spend, conditional discounts applied only if their condition is met, optional FX/freight what-ifs. eligible: "quality_cleared" (default) | "all" | [vendor names]. Writes line detail to award_last.',
+    inputSchema:{type:'object', properties:{eligible:{}, max_share_pct:{type:'number'}, apply_conditional_discounts:{type:'boolean'}, fx_usd_inr:{type:'number'}, freight_pct:{type:'number'}, exclude_vendors:{type:'array', items:{type:'string'}}, exclude_needs_review:{type:'boolean'}}},
+    execute:p => { log('Award scenario', JSON.stringify(p)); return scenario(p); }}];
+}
+const ASK_CHIPS = ['Who is cheapest overall on a landed basis — and how complete is each quote?',
+ 'Split the award: cheapest per line, but only among vendors who cleared the quality questionnaire. Total and saving vs last year?',
+ 'Now cap any single vendor at 40% of spend. What does that cost us?',
+ 'Which lines have only one valid quote among quality-cleared vendors?',
+ 'If the rupee weakens 3%, does Pacific still win the lines it wins today?',
+ 'Chart spend by vendor for the recommended award and export the award sheet to Excel.'];
+async function ask(q) {
+  q = (q || '').trim(); if (!q || !AI || S.busy) return;
+  const item = {q, text:'', out:[], work:[], status:'thinking'}; S.ask.push(item); S.busy = true; ASK_SCROLL = null; render();
+  const ctx = {out:item.out, work:item.work};
+  const vs = readVendors().map(n => `${n} (${quality(n).status})`).join(', ');
+  const sys = `You are a procurement analyst sitting next to the category buyer at ${BUYER.company}. Category: corrugated packaging, annual contract, ${S.rfq.lines.length} lines. Vendors read: ${vs}.
+Quality rule: ${BUYER.quality_rule}
+${SCHEMA}
+Current assumptions: USD→INR ${S.assumptions.fx.USD}; freight ${S.assumptions.freight}% added where vendor said "freight extra".
+NEVER compute numbers in your head — every figure must come from query or award_scenario. Use award_scenario for any award/split/cap/what-if question (it writes award_last). Use query with show=table|chart|excel when a table, chart or file helps the buyer.
+Answer in 3–7 short lines: the answer first, in ₹ lakh/crore; then the 1–2 caveats a careful buyer must know (open review flags on awarded lines, conditional discounts, assumptions, coverage gaps, capacity vs volume). No preamble.`;
+  const hist = S.ask.slice(-5, -1).filter(a => a.text).flatMap(a => [{role:'user', content:a.q}, {role:'assistant', content:a.text}]);
+  try {
+    const tools = askTools(ctx);
+    const r = await AI([...hist, {role:'user', content:sys + '\n\nBuyer asks: ' + q}], {tools, modelTier:'complex', cache:false, onText:({text}) => { item.text = text; const el = document.getElementById('live'); if (el) el.innerHTML = md(text || 'Thinking…'); }});
+    item.text = r.text; item.status = 'done';
+  } catch (e) { item.text = '⚠ ' + (e.message || e.code || 'Something went wrong'); item.status = 'error'; }
+  S.busy = false; render();
+}
+function fmtVal(v, f) { if (v == null) return '—'; if (typeof v === 'number') return f === 'pct' ? v.toFixed(1) + '%' : f === 'number' ? v.toLocaleString('en-IN') : big(v); return esc(v); }
+function tableHTML(rows) {
+  if (!rows.length) return '<p class="small mut">No rows.</p>'; const cols = Object.keys(rows[0]);
+  return `<div class="scroll"><table class="small"><thead><tr>${cols.map(c => `<th>${esc(c.replace(/_/g, ' '))}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 60).map(r => `<tr>${cols.map(c => { const v = r[c]; return typeof v === 'number' ? `<td class="num">${/price|value|saving|inr|cost|spend|total/i.test(c) ? (Math.abs(v) >= 1e5 ? big(v) : inr(v)) : /pct|share|%/i.test(c) ? v.toFixed(1) + '%' : v.toLocaleString('en-IN', {maximumFractionDigits:3})}</td>` : `<td>${esc(v === true ? 'yes' : v === false ? 'no' : v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>${rows.length > 60 ? `<p class="small mut">Showing 60 of ${rows.length} rows — export for all.</p>` : ''}`;
+}
+function chartHTML(o) {
+  const rows = o.rows.filter(r => typeof r[o.value_column] === 'number'); const max = Math.max(...rows.map(r => Math.abs(r[o.value_column])), 1);
+  return `<div class="hb">${rows.slice(0, 20).map(r => `<span title="${esc(r[o.label_column])}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r[o.label_column])}</span><span class="b" style="width:${Math.max(1, 100 * Math.abs(r[o.value_column]) / max)}%"></span><span class="num">${fmtVal(r[o.value_column], o.value_format)}</span>`).join('')}</div>`;
+}
+async function doExport(i, j) {
+  const o = S.ask[i].out[j]; const wb = XLSX.utils.book_new();
+  o.data.forEach(s => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s.rows), s.name || 'Sheet'));
+  const bytes = XLSX.write(wb, {type:'array', bookType:'xlsx'});
+  const blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if (DL) { try { await DL.save({filename:o.filename, data:blob}); return; } catch (e) {} }
+  modal('<p>Download isn\'t available in this view. Here is the first sheet as CSV:</p><pre class="ev">' + esc(XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]])) + '</pre>');
+}
+function viewAsk() {
+  const vs = readVendors();
+  if (!vs.length) { $('#view').innerHTML = `<h2>No data yet</h2><p class="lead">Read the vendor replies first.</p><button class="btn pri" id="g2">Go to vendor replies</button>`; $('#g2').onclick = () => { S.step = 2; render(); }; return; }
+  const open = reviewQueue().length;
+  $('#view').innerHTML = `<div class="head"><div><div class="eyebrow">Step 4 · Ask</div><h2>Stop clicking. Start asking.</h2>
+  <p class="lead">Ask anything about the ${S.rfq.lines.length}×${vs.length} comparison. Claude writes the query, <b>code computes every number</b>, and each answer shows its working.${open ? ` <span class="pill warn">${open} cells still unreviewed — answers will flag them</span>` : ''}</p></div></div>`;
+  const left = ASK_CHIPS.filter(c => !S.ask.some(x => x.q === c));
+  const composer = `<div class="compose2"><textarea id="ain" placeholder="Ask anything about prices, splits, risks, what-ifs…" ${S.busy ? 'disabled' : ''}></textarea><button class="btn pri" id="asend" ${S.busy || !AI ? 'disabled' : ''}>Ask</button></div>`;
+  $('#view').insertAdjacentHTML('beforeend', S.ask.length ? `
+  <section class="card askwrap">
+  <div class="ask-bar"><div><b>Analyst conversation</b><span class="small mut"> · ${S.ask.length} question${S.ask.length > 1 ? 's' : ''}</span></div><button class="btn sm" id="clr" ${S.busy ? 'disabled' : ''}>Clear conversation</button></div>
+  <div id="answers" style="display:flex;flex-direction:column;gap:12px">
+   ${S.ask.map((a, i) => `<article class="card ans"><div class="q">${esc(a.q)}</div><div class="t" ${a.status === 'thinking' ? 'id="live"' : ''}>${md(a.text || (a.status === 'thinking' ? 'Thinking…' : ''))}</div>
+     ${a.out.map((o, j) => `<div class="out"><h4>${esc(o.title || o.filename)}</h4>${o.type === 'table' ? tableHTML(o.rows) : o.type === 'chart' ? chartHTML(o) : `<button class="btn pri sm" data-exp="${i}|${j}">⬇ Download ${esc(o.filename)}</button> <span class="small mut">${o.data.map(s => `${esc(s.name)} (${s.rows.length} rows)`).join(', ')}</span>`}</div>`).join('')}
+     ${a.work.length ? `<details><summary>Show working (${a.work.length} step${a.work.length > 1 ? 's' : ''})</summary>${a.work.map(w => `<div><b>${esc(w.k)}</b><pre>${esc(w.x)}</pre></div>`).join('')}</details>` : ''}</article>`).join('')}
+  </div>
+  <div class="dock">${left.length ? `<div class="chips nextq"><span class="small mut">Keep asking:</span>${left.map(c => `<button class="chip" data-ask="${esc(c)}" title="${esc(c)}" ${S.busy ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>` : ''}${composer}</div>
+  </section>`
+  : `
+  <section class="card starter"><h3>Questions worth asking</h3><p class="small mut" style="margin:4px 0 14px">What a careful buyer checks before signing off ₹4 crore. Click one, or type your own below.</p>
+   <div class="qgrid">${ASK_CHIPS.map((c, i) => `<button class="qopt" data-ask="${esc(c)}" ${S.busy || !AI ? 'disabled' : ''}><span>${i + 1}</span>${esc(c)}</button>`).join('')}</div>
+   ${composer}</section>`);
+  const ain = $('#ain'); $('#asend').onclick = () => ask(ain.value);
+  ain.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(ain.value); } };
+  document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => ask(b.dataset.ask));
+
+  document.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => doExport(...b.dataset.exp.split('|').map(Number)));
+  if ($('#clr')) $('#clr').onclick = () => { S.ask = []; ASK_SCROLL = null; render(); };
+  const box = $('#answers');
+  if (box) { if (ASK_SCROLL == null || S.busy) { const last = box.querySelector('article:last-of-type'); box.scrollTop = last ? last.offsetTop - 12 : 0; } else box.scrollTop = ASK_SCROLL;
+    box.onscroll = () => { ASK_SCROLL = box.scrollTop; }; }
+}
+
+/* ============================================================ 10. boot */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+(async () => {
+  try { BUYER = await (await fetch('data/buyer_data.json')).json(); }
+  catch (e) { $('#view').innerHTML = '<p class="err">Could not load data/buyer_data.json</p>'; return; }
+  load(); S.busy = false;
+  S.ask = (S.ask || []).filter(a => a.status !== 'thinking');
+  render(); connect();
+  window.__QD = {S: () => S, normCell, quality, scenario, buildTables, reviewQueue, render};
+})();
+}
+</script>
+</body>
+</html>

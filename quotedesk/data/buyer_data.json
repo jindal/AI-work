@@ -1,0 +1,666 @@
+{
+ "company": "Sunrise Foods Pvt Ltd",
+ "plant": "Chakan, Pune (MIDC Phase II)",
+ "buyer": "Rahul Deshmukh, Category Buyer – Packaging",
+ "category": "Corrugated packaging",
+ "event": "Annual rate contract FY 2027-28",
+ "currency": "INR",
+ "item_master": [
+  {
+   "id": "L01",
+   "group": "Shipper box",
+   "description": "5-ply RSC shipper, printed 1 colour",
+   "ply": 5,
+   "size": "400 x 300 x 300 mm",
+   "dims_mm": [
+    400,
+    300,
+    300
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": true,
+   "approx_weight_g": 734,
+   "uom": "box",
+   "annual_qty": 99000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 30.86,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L02",
+   "group": "Shipper box",
+   "description": "5-ply RSC shipper, printed 1 colour",
+   "ply": 5,
+   "size": "450 x 350 x 250 mm",
+   "dims_mm": [
+    450,
+    350,
+    250
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": true,
+   "approx_weight_g": 836,
+   "uom": "box",
+   "annual_qty": 82000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 34.93,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L03",
+   "group": "Shipper box",
+   "description": "5-ply RSC shipper, plain",
+   "ply": 5,
+   "size": "500 x 300 x 350 mm",
+   "dims_mm": [
+    500,
+    300,
+    350
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": false,
+   "approx_weight_g": 906,
+   "uom": "box",
+   "annual_qty": 50000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 37.52,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L04",
+   "group": "Shipper box",
+   "description": "5-ply RSC shipper, printed 1 colour",
+   "ply": 5,
+   "size": "380 x 280 x 220 mm",
+   "dims_mm": [
+    380,
+    280,
+    220
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": true,
+   "approx_weight_g": 578,
+   "uom": "box",
+   "annual_qty": 121000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 24.31,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L05",
+   "group": "Shipper box",
+   "description": "5-ply RSC shipper, plain",
+   "ply": 5,
+   "size": "420 x 320 x 280 mm",
+   "dims_mm": [
+    420,
+    320,
+    280
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": false,
+   "approx_weight_g": 775,
+   "uom": "box",
+   "annual_qty": 66000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 32.02,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L06",
+   "group": "Shipper box",
+   "description": "3-ply RSC shipper, printed 1 colour",
+   "ply": 3,
+   "size": "350 x 250 x 200 mm",
+   "dims_mm": [
+    350,
+    250,
+    200
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": true,
+   "approx_weight_g": 307,
+   "uom": "box",
+   "annual_qty": 143000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 12.43,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L07",
+   "group": "Shipper box",
+   "description": "3-ply RSC shipper, plain",
+   "ply": 3,
+   "size": "300 x 200 x 200 mm",
+   "dims_mm": [
+    300,
+    200,
+    200
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 229,
+   "uom": "box",
+   "annual_qty": 110000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 8.71,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L08",
+   "group": "Shipper box",
+   "description": "7-ply RSC heavy-duty shipper, plain",
+   "ply": 7,
+   "size": "600 x 400 x 400 mm",
+   "dims_mm": [
+    600,
+    400,
+    400
+   ],
+   "paper": "180/150/150/150/150/150/180 GSM, 24 BF",
+   "printed": false,
+   "approx_weight_g": 1958,
+   "uom": "box",
+   "annual_qty": 16000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 86.48,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L09",
+   "group": "Shipper box",
+   "description": "7-ply RSC heavy-duty shipper, plain",
+   "ply": 7,
+   "size": "550 x 450 x 400 mm",
+   "dims_mm": [
+    550,
+    450,
+    400
+   ],
+   "paper": "180/150/150/150/150/150/180 GSM, 24 BF",
+   "printed": false,
+   "approx_weight_g": 2081,
+   "uom": "box",
+   "annual_qty": 14000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 91.01,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L10",
+   "group": "Shipper box",
+   "description": "7-ply RSC heavy-duty shipper, printed 1 colour",
+   "ply": 7,
+   "size": "500 x 400 x 350 mm",
+   "dims_mm": [
+    500,
+    400,
+    350
+   ],
+   "paper": "180/150/150/150/150/150/180 GSM, 24 BF",
+   "printed": true,
+   "approx_weight_g": 1656,
+   "uom": "box",
+   "annual_qty": 19000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 73.7,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L11",
+   "group": "Shipper box",
+   "description": "5-ply RSC export shipper, printed 2 colour",
+   "ply": 5,
+   "size": "600 x 400 x 300 mm",
+   "dims_mm": [
+    600,
+    400,
+    300
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": true,
+   "approx_weight_g": 1214,
+   "uom": "box",
+   "annual_qty": 33000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 50.33,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L12",
+   "group": "Shipper box",
+   "description": "3-ply RSC shipper, printed 1 colour",
+   "ply": 3,
+   "size": "320 x 240 x 180 mm",
+   "dims_mm": [
+    320,
+    240,
+    180
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": true,
+   "approx_weight_g": 268,
+   "uom": "box",
+   "annual_qty": 132000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 10.87,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L13",
+   "group": "Inner carton",
+   "description": "3-ply inner carton, printed 2 colour",
+   "ply": 3,
+   "size": "200 x 150 x 100 mm",
+   "dims_mm": [
+    200,
+    150,
+    100
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": true,
+   "approx_weight_g": 102,
+   "uom": "box",
+   "annual_qty": 330000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 4.58,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L14",
+   "group": "Inner carton",
+   "description": "3-ply inner carton, plain",
+   "ply": 3,
+   "size": "180 x 120 x 90 mm",
+   "dims_mm": [
+    180,
+    120,
+    90
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 74,
+   "uom": "box",
+   "annual_qty": 275000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 2.86,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L15",
+   "group": "Inner carton",
+   "description": "3-ply inner carton, printed 2 colour",
+   "ply": 3,
+   "size": "250 x 180 x 120 mm",
+   "dims_mm": [
+    250,
+    180,
+    120
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": true,
+   "approx_weight_g": 149,
+   "uom": "box",
+   "annual_qty": 248000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 6.34,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L16",
+   "group": "Inner carton",
+   "description": "3-ply inner carton, plain",
+   "ply": 3,
+   "size": "160 x 110 x 80 mm",
+   "dims_mm": [
+    160,
+    110,
+    80
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 61,
+   "uom": "box",
+   "annual_qty": 302000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 2.33,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L17",
+   "group": "Inner carton",
+   "description": "3-ply inner carton, printed 2 colour",
+   "ply": 3,
+   "size": "220 x 160 x 110 mm",
+   "dims_mm": [
+    220,
+    160,
+    110
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": true,
+   "approx_weight_g": 119,
+   "uom": "box",
+   "annual_qty": 220000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 5.26,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L18",
+   "group": "Inner carton",
+   "description": "3-ply inner carton, plain",
+   "ply": 3,
+   "size": "140 x 100 x 70 mm",
+   "dims_mm": [
+    140,
+    100,
+    70
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 49,
+   "uom": "box",
+   "annual_qty": 358000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 1.9,
+   "last_year_basis": "delivered Chakan, ex-GST, per box"
+  },
+  {
+   "id": "L19",
+   "group": "Tray / partition",
+   "description": "3-ply die-cut tray",
+   "ply": 3,
+   "size": "380 x 280 x 60 mm",
+   "dims_mm": [
+    380,
+    280,
+    60
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 110,
+   "uom": "pc",
+   "annual_qty": 138000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 4.57,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L20",
+   "group": "Tray / partition",
+   "description": "3-ply die-cut tray",
+   "ply": 3,
+   "size": "300 x 200 x 50 mm",
+   "dims_mm": [
+    300,
+    200,
+    50
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 66,
+   "uom": "pc",
+   "annual_qty": 165000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 2.86,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L21",
+   "group": "Tray / partition",
+   "description": "3-ply partition, 12-cell (fits L01)",
+   "ply": 3,
+   "size": "390 x 290 x 280 mm",
+   "dims_mm": [
+    390,
+    290,
+    280
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 323,
+   "uom": "pc",
+   "annual_qty": 99000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 12.87,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L22",
+   "group": "Tray / partition",
+   "description": "3-ply partition, 24-cell (fits L03)",
+   "ply": 3,
+   "size": "490 x 290 x 330 mm",
+   "dims_mm": [
+    490,
+    290,
+    330
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 430,
+   "uom": "pc",
+   "annual_qty": 50000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 16.69,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L23",
+   "group": "Layer pad",
+   "description": "5-ply pallet layer pad",
+   "ply": 5,
+   "size": "1000 x 1200 mm",
+   "dims_mm": [
+    1000,
+    1200,
+    0
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": false,
+   "approx_weight_g": 1020,
+   "uom": "pc",
+   "annual_qty": 22000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 42.42,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L24",
+   "group": "Layer pad",
+   "description": "3-ply pallet layer pad",
+   "ply": 3,
+   "size": "1000 x 1200 mm",
+   "dims_mm": [
+    1000,
+    1200,
+    0
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 660,
+   "uom": "pc",
+   "annual_qty": 33000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 25.23,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L25",
+   "group": "Layer pad",
+   "description": "5-ply pallet layer pad",
+   "ply": 5,
+   "size": "800 x 1200 mm",
+   "dims_mm": [
+    800,
+    1200,
+    0
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": false,
+   "approx_weight_g": 816,
+   "uom": "pc",
+   "annual_qty": 28000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 33.43,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L26",
+   "group": "Layer pad",
+   "description": "3-ply box pad",
+   "ply": 3,
+   "size": "400 x 300 mm",
+   "dims_mm": [
+    400,
+    300,
+    0
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": 66,
+   "uom": "pc",
+   "annual_qty": 165000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 2.51,
+   "last_year_basis": "delivered Chakan, ex-GST, per pc"
+  },
+  {
+   "id": "L27",
+   "group": "Roll / board",
+   "description": "2-ply corrugated roll, 1200 mm width",
+   "ply": 2,
+   "size": "1200 mm width",
+   "dims_mm": [
+    1200,
+    0,
+    0
+   ],
+   "paper": "120 GSM, 18 BF",
+   "printed": false,
+   "approx_weight_g": null,
+   "uom": "kg",
+   "annual_qty": 44000,
+   "last_year_vendor": "Sai Packers",
+   "last_year_price_inr": 36.33,
+   "last_year_basis": "delivered Chakan, ex-GST, per kg"
+  },
+  {
+   "id": "L28",
+   "group": "Roll / board",
+   "description": "2-ply corrugated roll, 1000 mm width",
+   "ply": 2,
+   "size": "1000 mm width",
+   "dims_mm": [
+    1000,
+    0,
+    0
+   ],
+   "paper": "120 GSM, 18 BF",
+   "printed": false,
+   "approx_weight_g": null,
+   "uom": "kg",
+   "annual_qty": 33000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 36.72,
+   "last_year_basis": "delivered Chakan, ex-GST, per kg"
+  },
+  {
+   "id": "L29",
+   "group": "Roll / board",
+   "description": "3-ply corrugated board sheet 1000x1500",
+   "ply": 3,
+   "size": "1000 x 1500 mm",
+   "dims_mm": [
+    1000,
+    1500,
+    0
+   ],
+   "paper": "150/120/150 GSM, 20 BF",
+   "printed": false,
+   "approx_weight_g": null,
+   "uom": "kg",
+   "annual_qty": 38000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 38.14,
+   "last_year_basis": "delivered Chakan, ex-GST, per kg"
+  },
+  {
+   "id": "L30",
+   "group": "Roll / board",
+   "description": "5-ply corrugated board sheet 1200x1600",
+   "ply": 5,
+   "size": "1200 x 1600 mm",
+   "dims_mm": [
+    1200,
+    1600,
+    0
+   ],
+   "paper": "150/120/120/120/150 GSM, 22 BF",
+   "printed": false,
+   "approx_weight_g": null,
+   "uom": "kg",
+   "annual_qty": 28000,
+   "last_year_vendor": "Shree Balaji Packaging",
+   "last_year_price_inr": 41.35,
+   "last_year_basis": "delivered Chakan, ex-GST, per kg"
+  }
+ ],
+ "questionnaire": [
+  {
+   "id": "Q1",
+   "text": "Do you hold a valid ISO 9001:2015 certificate? Attach a copy.",
+   "kind": "yes_no_doc"
+  },
+  {
+   "id": "Q2",
+   "text": "Are inks and adhesives food-grade / FSSAI compliant?",
+   "kind": "yes_no"
+  },
+  {
+   "id": "Q3",
+   "text": "Will you provide a BCT/ECT test report with every batch?",
+   "kind": "yes_no"
+  },
+  {
+   "id": "Q4",
+   "text": "Monthly corrugation capacity (MT)?",
+   "kind": "number"
+  },
+  {
+   "id": "Q5",
+   "text": "Standard lead time from PO (days)?",
+   "kind": "number"
+  },
+  {
+   "id": "Q6",
+   "text": "Do you accept 60-day payment terms?",
+   "kind": "yes_no"
+  },
+  {
+   "id": "Q7",
+   "text": "Customer rejection / defect rate last financial year (%)?",
+   "kind": "number"
+  },
+  {
+   "id": "Q8",
+   "text": "Distance of manufacturing plant from Chakan (km)?",
+   "kind": "number"
+  }
+ ],
+ "quality_rule": "Cleared quality = valid (unexpired) ISO 9001 certificate AND test report with every batch AND defect rate <= 1%.",
+ "vendors_invited": [
+  "Shree Balaji Packaging",
+  "Om Corrutech",
+  "Pacific Board Solutions",
+  "Ganesh Box Works",
+  "Sai Packers"
+ ],
+ "standard_terms": {
+  "delivery": "Delivered to Chakan plant",
+  "payment": "60 days from GRN",
+  "validity": "Till 31-Mar-2028",
+  "gst": "Quote ex-GST, show GST rate separately"
+ }
+}

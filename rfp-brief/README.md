@@ -16,6 +16,8 @@ Built in a timed product build exercise, for a fictional AE persona, "Daniel", a
 
 ## Walkthrough
 
+**Try it on Claude:** [RFP Brief artifact](https://claude.ai/artifact/PBGeJ7KT5qg1GUW8s4Ei9T). Sign in to claude.ai and allow the page to use Claude when asked.
+
 Screens from a sample run on the fictional RFP package used in the exercise (buyer "Acme Co").
 
 **1. The AE loads the RFP package and gets a one-screen brief.** It shows what the buyer is buying, why now and the next deadline. Every other topic is one tap away, with a one-line preview, so the AE chooses where to start.
@@ -76,7 +78,7 @@ The correct answers come from the package itself, found by code, so the checks w
 
 The app is a single HTML page built to run as a Claude artifact on claude.ai. It uses the artifact runtime to call Claude (`claude.use("sample")`) and to save each AE's rules and last brief (`claude.use("db")`).
 
-- **On claude.ai:** publish `index.html` with the two library files as an artifact, and allow it to use Claude when asked.
+- **On claude.ai:** open the [published artifact](https://claude.ai/artifact/PBGeJ7KT5qg1GUW8s4Ei9T), or publish `index.html` with the two library files as your own artifact, and allow it to use Claude when asked.
 - **Opened anywhere else** (for example from GitHub Pages): loading files, the code checks and the source viewer work, but writing a brief needs Claude, so the page says it cannot reach Claude.
 
 Files:

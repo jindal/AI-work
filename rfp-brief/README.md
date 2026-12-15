@@ -14,6 +14,34 @@ Built in a timed product build exercise, for a fictional AE persona, "Daniel", a
 - **Send to my team:** pick the Solutions Engineer, Proposal Manager, Deal Desk or Legal, and get a note with only what that person needs, by when, with sources. One tap copies it for email or Slack.
 - **Learning per AE:** each AE has saved rules. The AE's feedback on a past brief becomes rules, and the Useful / Not needed / Always flag buttons on any line add more.
 
+## Walkthrough
+
+Screens from a sample run on the fictional RFP package used in the exercise (buyer "Acme Co").
+
+**1. The AE loads the RFP package and gets a one-screen brief.** It shows what the buyer is buying, why now and the next deadline. Every other topic is one tap away, with a one-line preview, so the AE chooses where to start.
+
+<img src="screenshots/1-brief.jpg" alt="One-screen brief with topic headlines" width="360">
+
+**2. Open a topic to see its lines; tap a source to check it.** Deadlines show time, time zone and days left, and flag dates an addendum moved. "Could knock us out" lists the buyer's Mandatory requirements with the buyer's own labels. Tapping a source opens the original text, with the quoted words highlighted, so the AE's team can verify any fact.
+
+<img src="screenshots/2-deadlines-knockouts-source.jpg" alt="Deadlines, knock-outs and an opened source" width="360">
+
+**3. Buying groups, scoring, and terms for Deal Desk and Legal.** Each buying group and what it wants, plus unusual commercial and contract terms (payment terms, free proof of concept, who pays for training, how long prices must hold), tagged with who should handle them.
+
+<img src="screenshots/3-groups-dealdesk.jpg" alt="Buying groups and Deal Desk and Legal terms" width="360">
+
+**4. Send to my team.** The AE picks who the note is for. Claude writes a note with only what that role needs, what the AE needs from them and by when. Code adds anything Claude left out, marked "added by check". One tap copies it for email or Slack.
+
+<img src="screenshots/4-send-to-team.jpg" alt="Send to my team: note for Deal Desk" width="720">
+
+**5. It gets better for each AE.** The AE's feedback on an earlier brief was turned into saved rules that shape every future brief. Rules can be switched off, deleted or added, and the Useful / Not needed / Always flag buttons on any brief line add more.
+
+<img src="screenshots/5-ae-rules.jpg" alt="Saved rules for the AE" width="480">
+
+**6. Five checks on every brief.** Each check takes its correct answer from the package itself. Where one fails, the page lists the exact line and links to it in the brief.
+
+<img src="screenshots/6-checks.jpg" alt="Five checks, all passing" width="720">
+
 ## How it works: code vs AI
 
 Code handles everything that must be exactly right. Claude handles judgment and writing. **Claude proposes, code checks.**

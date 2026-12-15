@@ -21,6 +21,10 @@ It then suggests edits you can accept or skip and gives back a tailored resume i
 A Chrome extension that logs a job application in one click, even when the company never sends a confirmation email.
 A local open-weight model (Gemma via Ollama) reads the page, falling back to a screenshot when the text isn't enough, and saves the company, role and location to a Google Sheet tracker with a duplicate check. Nothing leaves the laptop except the saved row.
 
+### [RFP Brief](rfp-brief/)
+A tool that turns an RFP package of Word and Excel files into a one-page brief an Account Executive can read on a phone in about 5 minutes, with every fact linked to its file and section, or Excel tab and row.
+It learns each AE's preferences from their feedback, writes a separate note for each colleague (Solutions Engineer, Proposal Manager, Deal Desk, Legal), and runs five automatic checks on every brief. Code reads the files and checks every fact; Claude writes.
+
 ### [Personal website](https://jindal.github.io/AI-work/)
 My portfolio site, hosted on GitHub Pages from this repository (`index.html`).
 It covers my background, the AI products I've worked on, and how to get in touch.

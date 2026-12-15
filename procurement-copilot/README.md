@@ -1,4 +1,4 @@
-# QuoteDesk: Kill the Quote Spreadsheet
+# Procurement Copilot: from RFQ to award
 
 A product prototype for AI-assisted procurement. A buyer drafts an RFQ with an AI co-pilot. Five vendors reply in five messy formats. The system reads every reply, lines them up on one comparison basis, flags what it isn't sure about, and lets the buyer ask questions in plain English, all the way to a defensible award.
 
@@ -14,6 +14,42 @@ A product prototype for AI-assisted procurement. A buyer drafts an RFQ with an A
 | 4. Ask the data | Plain-English questions return text, tables, charts and an Excel export, each with "show working" | Claude calls `query` or `award_scenario`; code computes |
 
 **Stubbed (per the brief):** email delivery, inbox, login, database. **Real:** RFQ drafting, extraction, reasoning and analysis.
+
+## Screenshots
+
+All screens are from a real run: Claude read the five vendor replies and answered the analyst question shown.
+
+**How the work is split:** 2 agents, 5 tools, and code for every calculation.
+
+![Who does what](screenshots/0-who-does-what.jpg)
+
+**1. Draft RFQ.** The buyer describes the need; the co-pilot builds a structured RFQ from the item master.
+
+![Draft RFQ](screenshots/1-draft-rfq.jpg)
+
+**2. Vendor replies.** Five formats, no template. Each card shows coverage, open flags, quality status and warnings Claude found.
+
+![Vendor replies](screenshots/2-vendor-replies.jpg)
+
+The angled phone photo, including a handwritten price correction and a stain, read with vision:
+
+![Photo reply](screenshots/2b-photo-reply.jpg)
+
+**3. Compare & review.** Summary tiles and the review queue: the cells a buyer should check before awarding.
+
+![Compare and review](screenshots/3-compare-review.jpg)
+
+30 lines × 5 vendors on one basis (₹ per our unit, ex-GST, delivered), heat-mapped, with the assumptions next to the table:
+
+![Comparison table](screenshots/3b-comparison-table.jpg)
+
+Click any number to see the vendor's exact words and every conversion step:
+
+![Traceable number](screenshots/3c-traceable-number.jpg)
+
+**4. Ask the data.** The analyst decides what to calculate; the award engine calculates. Here it found that a 40% cap per vendor can't be met with only two quality-cleared vendors.
+
+![Ask the data](screenshots/4-ask-the-data.jpg)
 
 ## Files
 

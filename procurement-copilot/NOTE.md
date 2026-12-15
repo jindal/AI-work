@@ -1,8 +1,8 @@
-# QuoteDesk: one-page note
+# Procurement Copilot: one-page note
 
 ## What I built
 
-QuoteDesk takes a category buyer from "I need boxes" to a defensible award in four steps: draft the RFQ with a co-pilot, read five messy vendor replies, compare them on one basis, and ask the data questions. The demo is a ₹4 crore corrugated-packaging contract: 30 lines, 5 vendors replying as Excel, a letterhead PDF, a Word letter in USD, a phone photo and a one-line email.
+Procurement Copilot takes a category buyer from "I need boxes" to a defensible award in four steps: draft the RFQ with a co-pilot, read five messy vendor replies, compare them on one basis, and ask the data questions. The demo is a ₹4 crore corrugated-packaging contract: 30 lines, 5 vendors replying as Excel, a letterhead PDF, a Word letter in USD, a phone photo and a one-line email.
 
 **The AI reads and reasons; code does the maths.** Claude reports what each vendor quoted, where it found it and how sure it is. Deterministic code then does every conversion and records each step, so every number on screen can be clicked back to its source.
 

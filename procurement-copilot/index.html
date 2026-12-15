@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuoteDesk – RFQ to award</title>
+<title>Procurement Copilot – RFQ to award</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -277,7 +277,7 @@ body{background-color:var(--bg);background-image:radial-gradient(900px 360px at 
 </head>
 <body>
 <header class="top">
- <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="15" width="12" height="12" rx="2.5" fill="#7391ff"/><rect x="16" y="15" width="12" height="12" rx="2.5" fill="#fff"/><rect x="9" y="2" width="12" height="12" rx="2.5" fill="#b9c7ff"/></svg><h1>QuoteDesk</h1></div>
+ <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="15" width="12" height="12" rx="2.5" fill="#7391ff"/><rect x="16" y="15" width="12" height="12" rx="2.5" fill="#fff"/><rect x="9" y="2" width="12" height="12" rx="2.5" fill="#b9c7ff"/></svg><h1>Procurement Copilot</h1></div>
  <span class="hd" id="ev">Sunrise Foods · Corrugated packaging · Annual rate contract FY27-28</span>
  <span class="sp"></span>
  <span class="ai" id="aiStatus"><i></i><span>Connecting to Claude…</span></span>
@@ -304,7 +304,7 @@ const inr = n => (n == null || isNaN(n)) ? '—' : '₹' + nf2(n);
 const big = n => n == null || isNaN(n) ? '—' : Math.abs(n) >= 1e7 ? '₹' + (n/1e7).toFixed(2) + ' Cr' : Math.abs(n) >= 1e5 ? '₹' + (n/1e5).toFixed(2) + ' L' : inr(n);
 const money = (n, cur) => cur === 'INR' ? inr(n) : cur + ' ' + Number(n).toLocaleString('en-US', {maximumFractionDigits:4});
 const TODAY = new Date();
-const KEY = 'quotedesk-v1';
+const KEY = 'procurement-copilot-v1';
 const VENDOR_FILES = {
  'Shree Balaji Packaging': {file:'1_shree_balaji_quote.xlsx', day:3, asset:'/_blob/3e09ed065a315feb325f7001fc199486'},
  'Om Corrutech': {file:'2_om_corrutech_quote.pdf', day:5},

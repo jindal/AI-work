@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFP Brief</title>
+<meta name="claude:search" content="A tool that turns an RFP package of Word and Excel files into a one-page brief for an account executive, with every fact linked to its source file, section, tab and row. Users upload the package, pick an account executive profile, generate the brief, give feedback that becomes saved preference rules, and run accuracy checks. It resembles a deal briefing card with a departures-board style list of deadlines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical deal-desk tool; facts first, no decoration.
+   IDEA: an airport departures board for deadlines, above a sourced briefing card.
+   PICTURE: the deadline board itself, large, at the top of every brief.
+   COLOUR and TYPE: navy ground, white ink; signal scale blue/teal/yellow/red; Red Hat Display + Text.
+   LAYOUT: one phone-width brief column; tools in tabs; stacks below 600px. */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#263364;--ink:#f3f5fb;--mut:#a9b2d3;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--card:#f7f8fc;--cink:#141a33;--cmut:#5a6283}
+:root[data-theme=light]{--panel:#121d45}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+button.pri{background:var(--teal);color:#06122e;border-color:var(--teal);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top h1{font-size:22px;font-weight:800}.top h1 span{color:var(--teal)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+.ctl select,.ctl input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px) 0}
+nav.tabs button{border-radius:10px 10px 0 0;border-bottom:none;flex:none}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
+main{padding:20px max(4vw,16px) 60px;max-width:1240px;margin:0 auto}
+</style>
+<header class="top">
+  <h1>RFP <span>Brief</span></h1>
+  <div class="ctl">
+    <label>Account executive<select id="who"><option value="">Generic (no profile)</option></select></label>
+    <label>Brief "as of" date<input type="date" id="asof" value="2026-11-09"></label>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-v="brief" aria-selected="true">Brief</button>
+  <button role="tab" data-v="learn" aria-selected="false">AE profile &amp; learning</button>
+  <button role="tab" data-v="checks" aria-selected="false">Checks</button>
+  <button role="tab" data-v="pkg" aria-selected="false">Package &amp; sources</button>
+</nav>
+<main>
+
+<style>
+.drop{border:2px dashed var(--line);border-radius:18px;padding:36px 20px;text-align:center;background:var(--panel)}
+.drop.over{border-color:var(--teal)}
+.drop h2{font-size:30px;margin-bottom:8px}
+.drop p{color:var(--mut);max-width:60ch;margin:6px auto 16px}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0 0;text-align:left}
+.pipe div{border-top:3px solid var(--blue);padding:8px 2px;font-size:14px;color:var(--mut)}
+.pipe b{display:block;color:var(--ink);font-size:15px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.strip .k{font-size:13px;color:var(--mut)}.strip .v{font-weight:700;white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.prog{color:var(--ink);font-size:15px;min-height:22px;margin-bottom:8px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:4px 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tl{font-size:14px;color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tools #send{margin-left:auto;background:var(--teal);color:#06122e;border-color:var(--teal);font-weight:700}
+.sendbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:-6px 0 18px}
+.sbh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:17px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.roles button{text-align:left;padding:10px 12px;line-height:1.3}
+.roles button small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.roles button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.roles button[aria-pressed=true] small{color:#4a5275}
+.msg{background:var(--card);color:var(--cink);border-radius:14px;padding:16px;margin-top:12px;max-width:620px}
+.msg h3{font-size:18px;margin-bottom:6px}.msg .ask{margin:0 0 8px}.msg .due{background:#fff3b0;border-radius:8px;padding:6px 10px;font-size:14px;display:inline-block;margin-bottom:8px}
+.msg ul{margin:6px 0 10px;padding-left:18px}.msg li{margin:6px 0;font-size:15px}.msg li small{display:block;color:var(--cmut);font-size:13px}
+.msg .chip{min-height:24px;padding:0 6px;font-size:11px;margin:2px 4px 0 0}
+.msg .add{font-size:11px;color:#6b5600;background:#fff3b0;border-radius:6px;padding:0 6px;margin-left:4px}
+.msg .row{margin:10px 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.coltitle{font-size:13px;color:var(--mut);margin:0 0 6px}
+</style>
+<section id="v-brief">
+  <div id="upload" class="drop">
+    <h2>Drop the RFP package here</h2>
+    <p>The .zip, or the Word and Excel files themselves. Files are read in your browser; only the extracted text is sent to Claude to write the brief.</p>
+    <input type="file" id="file" multiple accept=".zip,.docx,.xlsx" class="hide">
+    <div class="row" style="justify-content:center"><button class="pri" id="sampleBtn">Use the Acme sample package</button><button id="pick">Choose your own files</button></div>
+    <div class="pipe">
+      <div><b>1. Read by code</b>Word split by section number, Excel by tab and row</div>
+      <div><b>2. Buyer rules</b>Addenda win, withdrawn items out, buyer's priority labels</div>
+      <div><b>3. Claude writes</b>Using the AE's saved preferences, citing every fact</div>
+      <div><b>4. Code checks</b>Each citation exists and its quote is really there</div>
+    </div>
+  </div>
+  <div id="loaded" class="hide">
+    <div class="strip" id="pkgstrip"></div>
+    <div class="actions">
+      <button class="pri" id="gen">Generate brief</button>
+      <button id="reset">Load another package</button>
+    </div>
+    <div class="prog" id="prog" aria-live="polite"></div>
+    <div class="tools hide" id="tools">
+      <span class="tl">Show brief as</span>
+      <div class="seg" role="group" aria-label="Show brief as">
+        <button data-view="phone" aria-pressed="true">Phone</button><button data-view="full" aria-pressed="false">Full width</button>
+      </div>
+      <button id="send">Send to my team</button>
+    </div>
+    <div class="sendbox hide" id="sendbox" aria-live="polite">
+      <div class="sbh"><b>Who do you want to send this to?</b><button id="sbx">Close</button></div>
+      <div class="roles" id="roles"></div>
+      <div id="note"></div>
+    </div>
+    <div id="out" class="phone"></div>
+  </div>
+</section>
+
+<style>
+.brief{background:var(--card);color:var(--cink);border-radius:20px;max-width:560px;overflow:hidden;box-shadow:0 18px 40px #0006}
+.bhead{padding:20px 20px 14px;border-bottom:1px solid #e2e5f0}
+.bhead .ref{font-size:13px;color:var(--cmut)}
+.bhead h2{font-size:26px;margin:4px 0 6px}
+.bhead p{margin:0;font-size:15px}
+.verif{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-ok{background:#d8f3f0;color:#0b5a55}.p-warn{background:#fff3b0;color:#6b5600}.p-bad{background:#fde0da;color:#8a2412}.p-info{background:#e2e6ff;color:#24308f}
+.board{background:#0b1433;color:#f3f5fb;padding:14px 16px 6px}
+.board h3{font-size:13px;color:var(--yel);margin-bottom:4px;font-family:"Red Hat Text",system-ui,sans-serif}
+.dep{display:grid;grid-template-columns:4.2em 1fr auto;gap:0 10px;padding:6px 0;border-top:1px solid #263364;align-items:baseline}
+.dep .d{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;font-size:16px;white-space:nowrap}
+.dep .t{font-size:15px;line-height:1.35}.dep .t small{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;color:#a9b2d3;font-size:12px;margin-top:2px}
+.dep .chip{min-height:22px;padding:0 6px;font-size:11px}
+.bhead h2{font-size:22px}
+#out.phone .verif{gap:5px}
+.dep .s{font-size:12px;font-weight:700;white-space:nowrap}
+.dep.past .d,.dep.past .t{opacity:.55}
+.sec{padding:14px 18px;border-top:1px solid #e2e5f0}
+.sec>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary h3{font-size:17px}
+.sec>summary span{font-size:13px;color:var(--cmut)}
+.sec{padding:12px 18px}.sec h3{font-size:16px;margin-bottom:4px}
+.it{border-bottom:1px dashed #e2e5f0}.it:last-child{border-bottom:0}
+.it summary{list-style:none;cursor:pointer;padding:7px 0 2px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.it summary::-webkit-details-marker{display:none}
+.it summary .sh::after{content:" ›";color:#8a91b0}.it details[open] summary .sh::after{content:" ⌄"}
+.srcs{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 7px}.srcs .chip{min-height:26px;padding:1px 7px;font-size:11px}
+.sh{font-size:15px;font-weight:500;flex:1 1 60%}
+.full{padding:0 0 10px;font-size:14px;color:#2b3252}.full p{margin:0 0 6px}
+.morebox>summary{cursor:pointer;font-size:13px;color:#24308f;padding:6px 0;min-height:32px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{min-height:30px;padding:2px 9px;border-radius:8px;border:1px solid #c9cfe4;background:#fff;color:#24308f;font-size:12px}
+.chip.bad{border-color:#e8452c;color:#8a2412;background:#fff4f1}
+.fb{margin-left:auto;display:flex;gap:4px}
+.fb button{min-height:30px;padding:2px 8px;font-size:12px;background:#fff;color:var(--cmut);border-color:#d7dbea}
+.note{font-size:12px;color:#8a2412;margin-top:3px}
+.next{background:#fff3b0;border-radius:10px;padding:8px 10px;margin-top:10px!important;font-size:14px}
+.more{font-size:13px;color:var(--cmut);margin:6px 0 0}
+#out.phone .brief{max-width:390px;margin:0 auto;border:10px solid #1e2a5a;border-radius:34px}
+#out.phone .cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
+.srcbox{background:#eef0f8;color:var(--cink);border-left:3px solid var(--blue);border-radius:8px;padding:8px 10px;margin:2px 0 8px;font-size:13px}
+.srcbox pre{white-space:pre-wrap;font:13px/1.5 "Red Hat Text",system-ui,sans-serif;margin:6px 0;max-height:220px;overflow:auto}
+.srcbox mark{background:var(--yel);color:#141a33}.srcbox .sw{overflow-wrap:anywhere}.srcbox .sw span{color:var(--cmut)}
+.srcbox .sclose{min-height:30px;padding:2px 10px;font-size:12px;background:#fff;color:var(--cink);border-color:#c9cfe4;float:right}
+.cats{border-top:1px solid #e2e5f0}
+.catlead{margin:0;padding:10px 18px 2px;font-size:12px;color:var(--cmut)}
+.cat{border-bottom:1px solid #e2e5f0}
+.cat>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:13px 18px;min-height:56px;align-items:center}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary:hover{background:#eef0f8}
+.ct{display:flex;gap:8px;align-items:center;font-size:16px;font-family:"Red Hat Display",system-ui,sans-serif}
+.cn{font-size:12px;font-weight:700;color:var(--cmut);background:#e2e6ff;border-radius:999px;padding:0 8px}
+.cp{grid-column:1;font-size:13px;color:var(--cmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caret{grid-column:2;grid-row:1/span 2;font-size:26px;line-height:1;color:#24308f;transition:transform .15s}
+.cat[open]>summary .caret{transform:rotate(90deg)}
+.cat[open]>summary{background:#eef0f8}
+.cat-knockouts .ct b{color:#8a2412}
+.catbody{padding:2px 18px 10px}
+.cat .board{margin:0}
+.bfoot{padding:12px 18px;font-size:12px;color:var(--cmut);background:#eef0f8}
+</style>
+
+<style>
+.sheet{position:fixed;inset:auto 0 0 0;max-height:70vh;overflow:auto;background:var(--card);color:var(--cink);border-radius:18px 18px 0 0;padding:18px max(4vw,16px) 28px;box-shadow:0 -12px 40px #0008;z-index:20}
+.sheet h3{font-size:18px;margin-bottom:4px}
+.sheet .where{font-size:13px;color:var(--cmut);margin-bottom:10px}
+.sheet pre{white-space:pre-wrap;font:15px/1.55 "Red Hat Text",sans-serif;background:#eef0f8;border-radius:10px;padding:12px;margin:0}
+.sheet mark{background:var(--yel);color:#141a33}
+.sheet .x{float:right;background:#fff;color:var(--cink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--teal);color:#06122e;padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;max-width:90vw}
+</style>
+<div id="toast" class="toast hide" aria-live="polite"></div>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box h2{font-size:22px;margin-bottom:6px}
+.box p.mut,.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row input,textarea{background:#0b1433;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;flex:1}
+textarea{width:100%;min-height:150px;resize:vertical}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.rule p{margin:0;flex:1;font-size:15px}.rule small{display:block;color:var(--mut);font-size:13px}
+.rule button{min-height:36px;padding:4px 10px;font-size:13px}
+.hist{font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+</style>
+<section id="v-learn" class="hide">
+  <div class="grid2">
+    <div class="box">
+      <h2>Account executives</h2>
+      <p class="mut">Each AE gets their own saved rules, so the same AE gets better briefs on every RFP.</p>
+      <div class="row"><input id="pname" placeholder="Name, e.g. Daniel Ortiz"><input id="prole" placeholder="Role, e.g. Senior AE, Financial Services"></div>
+      <button id="padd">Add AE</button>
+      <div id="plist"></div>
+    </div>
+    <div class="box">
+      <h2 id="rtitle">Rules for this AE</h2>
+      <p class="mut" id="rhelp">Pick an AE at the top to see and edit their rules.</p>
+      <div id="rlist"></div>
+      <div class="row"><input id="rnew" placeholder="Add a rule in your own words"><button id="radd">Add</button></div>
+    </div>
+    <div class="box">
+      <h2>Learn from feedback</h2>
+      <p class="mut">Paste what the AE said about a past brief. Claude turns it into reusable rules for this AE's future briefs; you can edit or switch off any rule.</p>
+      <textarea id="fbtext" placeholder="Paste the AE's feedback here"></textarea>
+      <div class="row"><button id="fbsample">Use Daniel's Oct 22 feedback</button><button class="pri" id="fbgo">Turn into rules</button></div>
+      <div class="prog" id="fbprog"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ck{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.ck .n{font-family:"Red Hat Display";font-weight:800;font-size:20px;color:var(--teal)}
+.ck p{margin:0}.ck small{color:var(--mut);display:block;font-size:13px}
+.fl{margin:8px 0 2px;font-size:13px;color:var(--yel)}
+.fails{margin:0;padding-left:18px;font-size:14px}.fails li{margin:5px 0}.fails span{color:var(--mut)}
+.fails .go{min-height:32px;padding:2px 10px;font-size:13px;margin-left:6px}
+.flash{outline:3px solid var(--yel);outline-offset:3px;border-radius:6px}
+.bar{background:var(--panel);border-left:4px solid var(--yel);padding:12px 16px;border-radius:0 12px 12px 0;margin-top:14px}
+.bar table{border-collapse:collapse;width:100%;font-size:14px}.bar td{padding:5px 8px 5px 0;border-top:1px solid var(--line);vertical-align:top}
+</style>
+<section id="v-checks" class="hide">
+  <div class="box">
+    <h2>Five checks on every brief</h2>
+    <p class="mut">What Daniel needs from every brief. The right answers come from the package itself, found by code (the buyer's Mandatory list, every timed date), so the checks work on any RFP. They run on the brief exactly as the AE sees it. "Run 3 times" writes three fresh briefs to see whether the result holds.</p>
+    <div class="row"><button class="pri" id="ck1">Check the current brief</button><button id="ck3">Run 3 times</button></div>
+    <div class="prog" id="ckprog"></div>
+    <div id="cklist"></div>
+  </div>
+  <div class="bar">
+    <b>Accuracy needed before shipping</b>
+    <table>
+      <tr><td>1. Sources shown</td><td><b>100%</b> of facts. A fact the team can't check is a fact they can't trust.</td></tr>
+      <tr><td>2. Mandatory items on the page</td><td><b>100%</b>. Missing one can get the bid thrown out.</td></tr>
+      <tr><td>3. Short enough for a phone</td><td>Within the limit in <b>at least 9 of 10</b> briefs. Going over costs reading time, not the deal.</td></tr>
+      <tr><td>4. Deadlines with time zone</td><td><b>100%</b>. One missed or wrong deadline can lose the deal.</td></tr>
+      <tr><td>5. Who he may contact</td><td><b>100%</b>. Contacting the wrong person can disqualify the bid.</td></tr>
+      <tr><td>Before shipping</td><td>All of the above on a test set of at least 20 real RFP packages, and 3 of 3 runs agreeing.</td></tr>
+    </table>
+  </div>
+</section>
+
+<style>
+.reg{font-size:14px}.reg li{margin:3px 0}
+.src{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.src b{color:var(--teal)}
+</style>
+<section id="v-pkg" class="hide">
+  <div class="grid2">
+    <div class="box"><h2>What the code found</h2><p class="mut">Found by code, not AI, and given to Claude as fixed facts.</p><div id="facts" class="reg">Load a package first.</div></div>
+    <div class="box"><h2>Source text</h2><div class="row"><input id="q" placeholder="Search the package, e.g. Mandatory, payment, Jordan"></div><div id="srcs"></div></div>
+  </div>
+</section>
+
+</main>
+<script src="jszip.min.js"></script>
+<script src="xlsx.mini.min.js"></script>
+<script>
+/* ===== CORE: deterministic parsing, rules, validation (no AI) ===== */
+const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+const norm = s => String(s || '').toLowerCase().replace(/[‘’“”"']/g, '').replace(/[^a-z0-9%$]+/g, ' ').trim();
+
+function docLabel(name, used) {
+  const n = name.replace(/\.[^.]+$/, '');
+  let m = n.match(/addendum[\s_-]*(?:no\.?[\s_-]*)?(\d+)/i);
+  if (m) return { key: 'ADD' + m[1], label: 'Addendum No. ' + m[1] };
+  m = n.match(/appendix[\s_-]*([A-Z])(?![a-z])/i);
+  if (m) return { key: 'APP' + m[1].toUpperCase(), label: 'Appendix ' + m[1].toUpperCase() };
+  let k = 'RFP', i = 2; while (used.has(k)) k = 'RFP' + i++;
+  return { key: k, label: k === 'RFP' ? 'Main RFP' : 'RFP document ' + (i - 1) };
+}
+
+function kids(el, name) { return Array.from(el.childNodes || []).filter(c => c.nodeName === name); }
+function textOf(el) {
+  let out = '';
+  const walk = n => {
+    for (const c of Array.from(n.childNodes || [])) {
+      if (c.nodeName === 'w:t') out += c.textContent;
+      else if (c.nodeName === 'w:tab') out += ' ';
+      else if (c.nodeName === 'w:br') out += ' ';
+      else if (c.nodeName === 'w:p' && out && !out.endsWith(' ')) { walk(c); out += ' '; }
+      else walk(c);
+    }
+  };
+  walk(el); return out.replace(/\s+/g, ' ').trim();
+}
+
+async function parseDocx(buf, file, meta) {
+  const zip = await JSZip.loadAsync(buf);
+  const xml = await zip.file('word/document.xml').async('string');
+  const dom = new DOMParser().parseFromString(xml, 'text/xml');
+  const body = dom.getElementsByTagName('w:body')[0];
+  const blocks = [];
+  for (const el of Array.from(body.childNodes)) {
+    if (el.nodeName === 'w:p') {
+      const st = el.getElementsByTagName('w:pStyle')[0];
+      const style = st ? (st.getAttribute('w:val') || '') : '';
+      const t = textOf(el); if (t) blocks.push({ t, style });
+    } else if (el.nodeName === 'w:tbl') {
+      for (const tr of kids(el, 'w:tr')) {
+        const cells = kids(tr, 'w:tc').map(textOf).filter(Boolean);
+        if (cells.length) blocks.push({ t: cells.join(' | '), style: 'table' });
+      }
+    }
+  }
+  const hasStyles = blocks.some(b => /heading\s?[1-3]/i.test(b.style));
+  const isHead = b => hasStyles ? /heading\s?[1-3]/i.test(b.style)
+    : (b.style !== 'table' && /^\d+(\.\d+)*\.?\s+[A-Z]/.test(b.t) && b.t.length < 90 && !/[.:]$/.test(b.t));
+  const chunks = []; let cur = { num: 'cover', title: 'Cover page', lines: [] };
+  const push = () => { if (cur.lines.length) chunks.push(cur); };
+  for (const b of blocks) {
+    if (isHead(b)) {
+      push();
+      const m = b.t.match(/^(\d+(?:\.\d+)*)\.?\s+(.*)$/);
+      cur = { num: m ? m[1] : b.t.slice(0, 30), title: m ? m[2] : b.t, lines: [] };
+    } else cur.lines.push(b.t);
+  }
+  push();
+  return chunks.map(c => ({
+    id: meta.key + '§' + c.num, file, doc: meta.label, docKey: meta.key, kind: 'doc',
+    where: (c.num === 'cover' ? 'cover page' : 'Section ' + c.num + ' ' + c.title),
+    text: (c.num === 'cover' ? '' : c.num + ' ' + c.title + '. ') + c.lines.join('\n')
+  }));
+}
+
+function tabKey(name) { const m = name.match(/^(\d+)\./); return m ? 'T' + m[1] : name.split(/[^A-Za-z0-9]/)[0]; }
+const REQ_RE = /^[A-Z]{2,5}(?:-[A-Z]{2,5})?-\d+$/;
+
+function parseXlsx(buf, file, meta, register) {
+  const wb = XLSX.read(buf, { type: 'array' });
+  const chunks = [];
+  for (const name of wb.SheetNames) {
+    const ws = wb.Sheets[name]; if (!ws['!ref']) continue;
+    const r0 = XLSX.utils.decode_range(ws['!ref']).s.r;
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, blankrows: true, defval: '', raw: false });
+    let header = null, pCol = -1, tCol = -1;
+    rows.forEach((row, i) => {
+      const cells = row.map(v => String(v).replace(/\s+/g, ' ').trim());
+      if (!cells.some(Boolean)) return;
+      const rowNum = r0 + i + 1;
+      if (!header && cells.some(c => /^(req\s*#|#)$/i.test(c)) && cells.filter(Boolean).length >= 3) {
+        header = cells; pCol = cells.findIndex(c => /^priority/i.test(c));
+        tCol = cells.findIndex(c => /requirement/i.test(c));
+      }
+      const isData = header && REQ_RE.test(cells[0]);
+      const text = isData
+        ? cells.map((c, j) => c && !/=/.test(c[0]) ? (header[j] ? header[j].replace(/\s*\(.*\)/, '') + ': ' : '') + c : '').filter(Boolean).join('; ')
+        : cells.filter(Boolean).join(' | ');
+      const id = meta.key + ':' + tabKey(name) + ':R' + rowNum;
+      chunks.push({ id, file, doc: meta.label, docKey: meta.key, kind: 'sheet', where: 'Tab "' + name + '", row ' + rowNum, text });
+      if (isData) register.push({
+        req: cells[0], priority: pCol >= 0 ? (cells[pCol] || null) : null,
+        text: tCol >= 0 ? cells[tCol] : cells.slice(1).sort((a, b) => b.length - a.length)[0],
+        src: id, tab: name, doc: meta.label
+      });
+    });
+  }
+  return chunks;
+}
+
+/* date extraction */
+const DATE_RE = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})(?:,?\s+(\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?)(?:\s+(Eastern Time|Eastern|ET|EST|EDT|CT|CST|PT|PST|GMT|UTC|CET|IST))?)?/gi;
+function findDates(text) {
+  const out = []; let m; DATE_RE.lastIndex = 0;
+  while ((m = DATE_RE.exec(text))) {
+    const mi = MONTHS.findIndex(x => x.startsWith(m[1].toLowerCase().slice(0, 3)));
+    const iso = m[3] + '-' + String(mi + 1).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0');
+    out.push({ iso, text: m[0], time: m[4] || null, tz: m[5] || null });
+  }
+  return out;
+}
+
+function analyse(chunks, register) {
+  const byId = new Map(chunks.map(c => [c.id, c]));
+  const dates = [];
+  chunks.forEach(c => findDates(c.text).forEach(d => dates.push({ ...d, src: c.id })));
+  // withdrawn requirements (only addenda can withdraw)
+  const withdrawn = [];
+  const reqIds = new Set(register.map(r => r.req));
+  chunks.filter(c => c.docKey.startsWith('ADD') && /withdrawn|removed|deleted|no longer required|included in error/i.test(c.text)).forEach(c => {
+    const ids = (c.text.match(/\b[A-Z]{2,5}(?:-[A-Z]{2,5})?-\d+\b/g) || []).filter(x => reqIds.has(x));
+    ids.forEach(r => { if (!withdrawn.find(w => w.req === r)) withdrawn.push({ req: r, src: c.id }); });
+  });
+  const wset = new Set(withdrawn.map(w => w.req));
+  const active = register.filter(r => !wset.has(r.req));
+  const mandatory = active.filter(r => /^mandatory$/i.test(r.priority || ''));
+  const mustWorded = active.filter(r => r.priority && !/^mandatory$/i.test(r.priority) && r.text.split(/(?<=[.?!])\s+/).some(s => /\b(must|shall)\b/i.test(s) && !/\?\s*$/.test(s)));
+  // date anomalies: far earlier than the package's typical dates
+  const sorted = dates.map(d => +new Date(d.iso)).sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)] || 0;
+  const anomalies = dates.filter(d => median - new Date(d.iso) > 300 * 864e5);
+  const counts = {}; active.forEach(r => { const p = r.priority || 'No priority'; counts[p] = (counts[p] || 0) + 1; });
+  return { byId, dates, withdrawn, wset, active, mandatory, mustWorded, anomalies, counts };
+}
+
+/* citation + label validation */
+function validateBrief(brief, A, register) {
+  const reg = new Map(register.map(r => [r.req, r]));
+  let total = 0, ok = 0;
+  for (const s of brief.sections || []) {
+    s.items = (s.items || []).filter(it => {
+      const ids = (it.req_ids || []);
+      // withdrawn requirements never shown as live requirements
+      if (ids.some(r => A.wset.has(r)) && !/withdrawn|removed|included in error/i.test(it.text || '')) return false;
+      return true;
+    });
+    for (const it of s.items) {
+      it.issues = [];
+      it.sources = (it.sources || []).filter(x => x && x.id);
+      if (!it.sources.length) it.issues.push('No source cited');
+      for (const src of it.sources) {
+        total++;
+        const c = A.byId.get(src.id);
+        if (!c) { src.status = 'missing'; it.issues.push('Source ' + src.id + ' does not exist'); continue; }
+        const q = norm(src.quote);
+        if (q && norm(c.text).includes(q)) { src.status = 'ok'; ok++; }
+        else { src.status = 'quote'; it.issues.push('Quote not found in ' + src.id); }
+      }
+      if (it.date) {
+        const hit = it.sources.some(src => { const c = A.byId.get(src.id); return c && findDates(c.text).some(d => d.iso === it.date); });
+        if (!hit) it.issues.push('Date ' + it.date + ' not found in cited source');
+      }
+      // buyer's priority labels are the truth
+      for (const r of (it.req_ids || [])) {
+        const g = reg.get(r); if (!g || !g.priority) continue;
+        if (it.label && norm(it.label).split(' ')[0] !== norm(g.priority)) {
+          it.corrected = 'Label corrected from "' + it.label + '" to buyer label "' + g.priority + '"';
+          it.label = g.priority;
+        }
+        if (!it.label) it.label = g.priority;
+        if (!/^mandatory$/i.test(g.priority) && /must[- ]have|mandatory/i.test(it.text || '') && !/not mandatory|not a must/i.test(it.text)) {
+          it.issues.push(r + ' is "' + g.priority + '" in the buyer\'s file, not Mandatory');
+        }
+      }
+      it.verified = !it.issues.length;
+    }
+  }
+  brief.citation = { total, ok, pct: total ? Math.round(ok / total * 1000) / 10 : 0 };
+  return brief;
+}
+
+async function loadPackage(files) {
+  // files: [{name, buf}] ; zips are expanded
+  const flat = [];
+  for (const f of files) {
+    if (/\.zip$/i.test(f.name)) {
+      const z = await JSZip.loadAsync(f.buf);
+      for (const p of Object.keys(z.files)) {
+        const base = p.split('/').pop();
+        if (z.files[p].dir || p.includes('__MACOSX') || base.startsWith('.') || !/\.(docx|xlsx)$/i.test(base)) continue;
+        flat.push({ name: base, buf: await z.files[p].async('uint8array') });
+      }
+    } else if (/\.(docx|xlsx)$/i.test(f.name)) flat.push(f);
+  }
+  // main RFP first, then appendices, then addenda
+  const rank = n => /addendum/i.test(n) ? 2 : /appendix/i.test(n) ? 1 : 0;
+  flat.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+  const used = new Set(), chunks = [], register = [], docs = [];
+  for (const f of flat) {
+    const meta = docLabel(f.name, used); used.add(meta.key);
+    const cs = /\.docx$/i.test(f.name) ? await parseDocx(f.buf, f.name, meta) : parseXlsx(f.buf, f.name, meta, register);
+    docs.push({ ...meta, file: f.name, n: cs.length, kind: /\.docx$/i.test(f.name) ? 'Word' : 'Excel' });
+    chunks.push(...cs);
+  }
+  return { docs, chunks, register, A: analyse(chunks, register) };
+}
+/* ===== END CORE ===== */
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+let PKG = null, BRIEF = null, CMP = null, sample = null, db = null, me = null;
+const S = { profiles: [], briefs: [] };
+const SEC = { deadlines:'Deadlines', knockouts:'Could knock us out', about:'What they are buying and why now', scoring:'How they score', groups:'Buying groups', commercial:'Deal Desk and Legal', contacts:'Who you may contact', unusual:'Anything unusual', team:'Who should look at what', requirements:'Key requirements' };
+const DANIEL = `Thanks for the Harbor Mutual brief. It saved me time, but a few things for next time:
+1. Put every date with a deadline at the very top, with the time zone. I nearly missed the question deadline last time because it was halfway down.
+2. Keep it to one page. I read these on my phone between calls.
+3. I don't need the full list of requirements. Just the true must-haves and anything that could knock us out.
+4. You called the Salesforce integration a "must-have", but the RFP said it was only "Preferred". Please use the buyer's own priority labels.
+5. Flag unusual commercial terms (payment terms, free trials, who pays for training) so I can get Deal Desk involved early.
+6. Tell me who the different buying groups are and what each one wants. That shapes my whole strategy.
+Same goes for the next one.
+- Daniel`;
+
+const DANIEL_ID = 'daniel-ortiz';
+const DANIEL_DEFAULT = { id: DANIEL_ID, name: 'Daniel Ortiz', role: 'Senior AE, Financial Services (North America)', created: '2026-10-22', rules: [
+  ['Put every date with a deadline at the very top, with the time and time zone.', 'Put every date with a deadline at the very top, with the time zone'],
+  ['Keep the brief to one phone screen-page; cut anything he would not regret missing next week.', 'Keep it to one page. I read these on my phone'],
+  ['Do not list all requirements; show only those the buyer labels Mandatory and anything else that could disqualify us.', 'Just the true must-haves and anything that could knock us out'],
+  ['Use the buyer\'s own priority labels exactly; never upgrade a requirement (e.g. "Preferred" is not "must-have").', 'Please use the buyer\'s own priority labels'],
+  ['Flag unusual commercial terms for Deal Desk early (payment terms, free trials or proofs of concept, who pays for training).', 'Flag unusual commercial terms ... Deal Desk involved early'],
+  ['Name each buying group and what it wants, since that shapes his strategy.', 'Tell me who the different buying groups are and what each one wants']
+].map(([text, from], i) => ({ id: 'd' + i, text, from: 'feedback Oct 22: "' + from + '"', on: true })) };
+function withDefaults() { if (!S.profiles.some(p => p.id === DANIEL_ID)) S.profiles.unshift(JSON.parse(JSON.stringify(DANIEL_DEFAULT))); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hide'), 2600); }
+function prof() { return S.profiles.find(p => p.id === $('who').value) || null; }
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  ['brief','learn','checks','pkg'].forEach(v => $('v-' + v).classList.toggle('hide', v !== b.dataset.v));
+});
+
+/* ---------- storage: db per signed-in user, memory fallback ---------- */
+async function initStore() {
+  try {
+    const user = await claude.use('user'); db = await claude.use('db');
+    if (user && db) me = await user.id();
+  } catch (e) { db = null; }
+  if (!db || !me) { renderProfiles(); return; }
+  const timer = setTimeout(() => renderProfiles(), 10000);
+  try {
+    const ps = await db.collection('data/users/' + me).get();
+    S.profiles = ps.docs.map(d => ({ id: d.id, ...d.data(), rules: [...(d.data().rules || [])] }));
+    const bs = await db.collection('data/users/' + me + '/lists/briefs').get();
+    S.briefs = bs.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { console.warn(e); }
+  clearTimeout(timer); renderProfiles();
+}
+async function saveProfile(p) {
+  if (db && me) { try { await db.doc('data/users/' + me + '/' + p.id).set({ name: p.name, role: p.role, rules: p.rules, created: p.created }); } catch (e) { toast('Could not save: ' + (e.message || e)); } }
+}
+async function saveBrief(b) { S.briefs.push(b); if (db && me) { try { const { id, ...rest } = b; await db.doc('data/users/' + me + '/lists/briefs/' + id).set(rest); } catch (e) { console.warn(e); } } }
+
+/* ---------- profiles & rules UI ---------- */
+function renderProfiles() {
+  withDefaults();
+  const cur = $('who').value;
+  $('who').innerHTML = '<option value="">Generic (no profile)</option>' + S.profiles.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('who').value = S.profiles.some(p => p.id === cur) ? cur : (S.profiles.some(p => p.id === DANIEL_ID) ? DANIEL_ID : (S.profiles[0]?.id || ''));
+  $('plist').innerHTML = S.profiles.map(p => `<div class="rule"><p>${esc(p.name)}<small>${esc(p.role || '')} · ${p.rules.filter(r => r.on).length} active rules</small></p></div>`).join('') || '<p class="mut">No AEs yet. Add one to start saving rules.</p>';
+  renderRules();
+}
+function renderRules() {
+  const p = prof();
+  $('rtitle').textContent = p ? 'Rules for ' + p.name : 'Rules for this AE';
+  $('rhelp').textContent = p ? 'Claude follows the switched-on rules when writing this AE\'s briefs. The code guardrails (sources, buyer labels, addenda) apply to every AE.' : 'Pick an AE at the top to see and edit their rules.';
+  $('rlist').innerHTML = p ? (p.rules.map(r => `<div class="rule"><p>${esc(r.text)}<small>From: ${esc(r.from)}</small></p><button data-t="${r.id}">${r.on ? 'On' : 'Off'}</button><button data-d="${r.id}">Delete</button></div>`).join('') || '<p class="mut">No rules yet. Paste feedback or add one.</p>') : '';
+  $('rlist').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const r = p.rules.find(x => x.id === b.dataset.t); r.on = !r.on; saveProfile(p); renderProfiles(); });
+  $('rlist').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { p.rules = p.rules.filter(x => x.id !== b.dataset.d); saveProfile(p); renderProfiles(); });
+}
+$('who').onchange = () => { renderProfiles(); restoreLast(); };
+$('padd').onclick = () => {
+  const name = $('pname').value.trim(); if (!name) return toast('Add a name first');
+  const p = { id: uid(), name, role: $('prole').value.trim(), rules: [], created: new Date().toISOString() };
+  S.profiles.push(p); saveProfile(p); $('pname').value = $('prole').value = ''; $('who').value = p.id; renderProfiles();
+};
+$('radd').onclick = () => { const p = prof(); const t = $('rnew').value.trim(); if (!p || !t) return toast('Pick an AE and type a rule'); p.rules.push({ id: uid(), text: t, from: 'added by hand', on: true }); saveProfile(p); $('rnew').value = ''; renderProfiles(); };
+$('fbsample').onclick = () => { $('fbtext').value = DANIEL; };
+
+let STATUS = () => {};
+async function ask(prompt, opts = {}) {
+  if (typeof claude === 'undefined' || !claude.use) throw new Error('This view cannot reach Claude. Open the page from claude.ai and try again.');
+  if (!sample) {
+    STATUS('Connecting to Claude…');
+    const slow = setTimeout(() => STATUS('Still connecting to Claude. If a permission prompt appeared, choose Allow.'), 6000);
+    try { sample = await claude.use('sample'); } finally { clearTimeout(slow); }
+    if (!sample) throw new Error('Claude is not available in this view. Open the page from claude.ai while signed in, then try again.');
+  }
+  STATUS('Sent to Claude. Waiting for Claude to start writing…');
+  let got = false; const stall = setTimeout(() => { if (!got) STATUS('Still waiting for Claude to start writing. A large package can take up to a minute before the first words.'); }, 20000);
+  const onText = opts.onText;
+  try { const r = await sample(prompt, { cache: false, ...opts, onText: x => { got = true; clearTimeout(stall); onText && onText(x); } }); clearTimeout(stall); return r.text; }
+  catch (e) {
+    const why = { not_granted: 'Permission to use Claude was not given. Click Generate brief again and choose Allow.', rate_limited: 'Claude is busy right now. Wait a minute and try again.' }[e && e.code];
+    throw new Error(why || (e && (e.message || e.code)) || 'Claude returned an error');
+  }
+}
+function parseJSON(t) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('Claude did not return JSON'); return JSON.parse(t.slice(a, b + 1)); }
+
+$('fbgo').onclick = async () => {
+  const p = prof(); const txt = $('fbtext').value.trim();
+  if (!p) return toast('Pick or add an AE first'); if (!txt) return toast('Paste some feedback first');
+  $('fbgo').disabled = true; $('fbprog').textContent = 'Claude is turning the feedback into rules…';
+  try {
+    const out = parseJSON(await ask(`An account executive (AE) gave this feedback on an RFP brief written for them. Turn each point into a short, reusable preference rule that will apply to ALL their future RFP briefs (generalise: do not mention the specific past RFP or vendor names unless the rule needs them as an example). One rule per point, max 25 words, imperative voice. Keep concrete examples the AE gave in brackets.
+Return JSON only: {"rules":[{"text":"...","from":"the AE's own words this came from, max 12 words"}]}
+FEEDBACK:
+"""${txt}"""`, { modelTier: 'quick' }));
+    (out.rules || []).forEach(r => p.rules.push({ id: uid(), text: r.text, from: 'feedback: "' + r.from + '"', on: true }));
+    await saveProfile(p); renderProfiles(); $('fbprog').textContent = (out.rules || []).length + ' rules added for ' + p.name + '.';
+  } catch (e) { $('fbprog').textContent = 'Failed: ' + (e.message || e.code || e); }
+  $('fbgo').disabled = false;
+};
+
+/* ---------- upload ---------- */
+const drop = $('upload');
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => load([...e.target.files]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); load([...e.dataTransfer.files]); };
+$('reset').onclick = () => { $('tools').classList.add('hide'); PKG = BRIEF = CMP = null; $('loaded').classList.add('hide'); drop.classList.remove('hide'); $('out').innerHTML = ''; $('file').value = ''; };
+
+// the sample package is not part of the public repo: show the button only when acme_sample.json is present
+fetch('acme_sample.json', { method: 'HEAD' }).then(r => { if (!r.ok) $('sampleBtn').classList.add('hide'); }).catch(() => $('sampleBtn').classList.add('hide'));
+$('sampleBtn').onclick = async () => {
+  $('sampleBtn').disabled = true; $('sampleBtn').textContent = 'Loading Acme package…';
+  try { const r = await fetch('acme_sample.json'); if (!r.ok) throw new Error('HTTP ' + r.status); const list = await r.json();
+    await load(list.map(f => ({ name: f.name, arrayBuffer: async () => Uint8Array.from(atob(f.b64), c => c.charCodeAt(0)).buffer }))); }
+  catch (e) { toast('Could not load the sample: ' + e.message); }
+  $('sampleBtn').disabled = false; $('sampleBtn').textContent = 'Use the Acme sample package';
+};
+/* ---------- last brief per AE and package: reopens instantly ---------- */
+function pkgKey() { let h = 0; const t = PKG.chunks.map(c => c.id + c.text.length).join('|'); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'p' + (h >>> 0).toString(36); }
+function lastKey() { const p = prof(); return (p ? p.id : 'generic') + '_' + pkgKey(); }
+async function saveLast(b) {
+  const doc = { json: JSON.stringify(b), at: new Date().toISOString() };
+  try { localStorage.setItem('rfpbrief_' + lastKey(), JSON.stringify(doc)); } catch (e) {}
+  if (db && me) { try { await db.doc('data/users/' + me + '/lists/last/' + lastKey()).set(doc); } catch (e) { console.warn(e); } }
+}
+async function restoreLast() {
+  if (!PKG) return;
+  let doc = null;
+  if (db && me) { try { const snap = await db.doc('data/users/' + me + '/lists/last/' + lastKey()).get(); if (snap.exists) doc = snap.data(); } catch (e) { console.warn(e); } }
+  if (!doc) { try { doc = JSON.parse(localStorage.getItem('rfpbrief_' + lastKey()) || 'null'); } catch (e) {} }
+  if (!doc) { BRIEF = null; $('out').innerHTML = ''; $('tools').classList.add('hide'); $('gen').textContent = 'Generate brief'; $('prog').textContent = ''; return; }
+  try { BRIEF = JSON.parse(doc.json); } catch (e) { return; }
+  NOTE = null; $('sendbox').classList.add('hide'); render(); renderStrip(true);
+  $('gen').textContent = 'Write a new brief';
+  $('prog').textContent = `Showing the brief written ${new Date(doc.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Click "Write a new brief" for a fresh one.`;
+}
+async function load(files) {
+  try {
+    const fs = await Promise.all(files.map(async f => ({ name: f.name, buf: new Uint8Array(await f.arrayBuffer()) })));
+    PKG = await loadPackage(fs);
+    if (!PKG.chunks.length) return toast('No Word or Excel files found');
+  } catch (e) { return toast('Could not read files: ' + e.message); }
+  renderStrip(false);
+  drop.classList.add('hide'); $('loaded').classList.remove('hide'); renderFacts(); renderSrcs('');
+  await restoreLast();
+}
+
+function renderStrip(full) {
+  if (!PKG) return; const A = PKG.A;
+  const rows = [['Files', PKG.docs.map(d => d.label).join(', ')]];
+  if (full) rows.push(['Sections and rows', PKG.chunks.length], ['Requirements', A.active.length + ' live'], ['Mandatory', A.mandatory.length], ['Withdrawn by addendum', A.withdrawn.length], ['Date anomalies', A.anomalies.length]);
+  $('pkgstrip').innerHTML = rows.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('');
+}
+
+/* ---------- package tab ---------- */
+const SHORT = { 'Main RFP': 'RFP', 'Appendix B': 'App B', 'Appendix C': 'App C', 'Appendix D': 'App D' };
+function chipLabel(c) {
+  const d = SHORT[c.doc] || c.doc.replace(/^Addendum No\. /, 'Add. ');
+  if (c.kind === 'doc') { const n = c.id.split('§')[1]; return d + (n === 'cover' ? ' cover' : ' §' + n); }
+  const [, t, r] = c.id.split(':'); return d + ' ' + (t.startsWith('T') ? 'tab ' + t.slice(1) : t) + ' row ' + r.slice(1);
+}
+function renderFacts() {
+  const A = PKG.A, li = a => a.map(x => `<li>${x}</li>`).join('');
+  $('facts').innerHTML = `<p><b>Files</b></p><ul>${li(PKG.docs.map(d => esc(d.label + ' — ' + d.file + ' (' + d.kind + ', ' + d.n + ' parts)')))}</ul>
+  <p><b>Mandatory requirements (pass or fail)</b></p><ul>${li(A.mandatory.map(r => `<b>${esc(r.req)}</b> ${esc(r.text.slice(0, 110))}… <span class="mut">${esc(r.src)}</span>`))}</ul>
+  <p><b>Withdrawn by an addendum</b></p><ul>${li(A.withdrawn.map(w => esc(w.req + ' — ' + w.src))) || '<li>None</li>'}</ul>
+  <p><b>Worded as "must" but not labelled Mandatory</b></p><ul>${li(A.mustWorded.map(r => esc(r.req + ' (' + r.priority + ') — ' + r.src))) || '<li>None</li>'}</ul>
+  <p><b>Dates that look wrong</b></p><ul>${li(A.anomalies.map(d => esc(d.text + ' in ' + d.src))) || '<li>None</li>'}</ul>
+  <p><b>Requirements by buyer priority</b></p><ul>${li(Object.entries(A.counts).map(([k, v]) => esc(k + ': ' + v)))}</ul>`;
+}
+function renderSrcs(q) {
+  const n = q.toLowerCase();
+  const hits = PKG.chunks.filter(c => !n || c.text.toLowerCase().includes(n) || c.id.toLowerCase().includes(n)).slice(0, 60);
+  $('srcs').innerHTML = hits.map(c => `<div class="src"><b>${esc(c.id)}</b> <span class="mut">${esc(c.file)} · ${esc(c.where)}</span><br>${esc(c.text.slice(0, 280))}</div>`).join('') || '<p class="mut">No matches</p>';
+}
+$('q').oninput = e => PKG && renderSrcs(e.target.value);
+
+/* ---------- prompt ---------- */
+function pkgText() {
+  // leave out what Claude does not need: workbook instruction tabs, the table of contents, empty or formula-only rows
+  return PKG.chunks.filter(c => !/^Tab "Instructions"/.test(c.where) && !/§Contents$/.test(c.id) && /[A-Za-z]{3}/.test(c.text.replace(/=[A-Z0-9*+\-\/():]+/g, '')))
+    .map(c => `[${c.id}] ${c.text}`).join('\n');
+}
+function factsText() {
+  const A = PKG.A;
+  return ['MANDATORY (pass/fail) requirements, per buyer file: ' + A.mandatory.map(r => `${r.req} [${r.src}]`).join(', '),
+    'WITHDRAWN by addendum (never present as requirements): ' + (A.withdrawn.map(w => `${w.req} [${w.src}]`).join(', ') || 'none'),
+    'Worded as "must" but labelled lower: ' + (A.mustWorded.map(r => `${r.req}=${r.priority} [${r.src}]`).join(', ') || 'none')].join('\n');
+}
+function buildPrompt(p) {
+  const A = PKG.A;
+  const fixed = [
+    'MANDATORY (pass/fail) requirements, per buyer file: ' + A.mandatory.map(r => `${r.req} [${r.src}]`).join(', '),
+    'WITHDRAWN by addendum (never present as requirements): ' + (A.withdrawn.map(w => `${w.req} [${w.src}]`).join(', ') || 'none'),
+    'Worded as "must" but labelled lower: ' + (A.mustWorded.map(r => `${r.req}=${r.priority} [${r.src}]`).join(', ') || 'none'),
+    'Dates that look inconsistent with the rest of the package: ' + (A.anomalies.map(d => `"${d.text}" [${d.src}]`).join(', ') || 'none'),
+    'Requirement counts by buyer priority: ' + Object.entries(A.counts).map(([k, v]) => k + ' ' + v).join(', ')
+  ].join('\n');
+  const rules = p && p.rules.filter(r => r.on).length
+    ? `AE PROFILE: ${p.name}${p.role ? ', ' + p.role : ''}. Follow these preferences; they decide what to include, the order and the length:\n` + p.rules.filter(r => r.on).map((r, i) => `${i + 1}. ${r.text}`).join('\n')
+    : 'AE PROFILE: none saved. Write a standard, complete brief.';
+  const pkg = pkgText();
+  return `You write an RFP brief for an Account Executive (AE) at a software vendor. The AE leads the deal but does not write the response. They need to know quickly what the buyer wants, every date that matters, how responses are scored, what could rule the vendor out, unusual commercial or contract terms for Deal Desk and Legal, the buying groups and what each wants, and who they may contact.
+
+HARD RULES (apply for every AE):
+- Use only the package text below. Every part starts with its [SOURCE ID].
+- Every item must cite at least one source: {"id":"exact SOURCE ID","quote":"exact words copied from that part, 4-12 words"}. Copy quotes character for character.
+- Addenda prevail over the main RFP and appendices. If an addendum changed a date or term, give the new value, set "changed_by_addendum":true and put the old value in "was". Cite the addendum.
+- Use only the buyer's own priority labels (Mandatory/High/Medium or whatever the file uses). Never call something "must-have" or "mandatory" unless the buyer labels it Mandatory. If its wording says "must" but the label is lower, give the label and say "worded as must".
+- Withdrawn requirements are not requirements.
+- Dates: "date" in YYYY-MM-DD, "time" and "tz" exactly as written; tz "not stated" if missing. A date you work out yourself (not written in the package) must have "derived":true and explain how in the text.
+- Do not claim anything about the vendor's own product.
+- ONE-PAGE RULE: the AE reads this on a phone between calls, so the brief is a one-pager, but no important fact may be lost. Write every item in two layers: "short" = the fact in at most 12 plain words (shown on the one page) and "text" = one full sentence, at most 30 words, with the detail (shown on tap).
+- "tier":1 = must be on the one page; "tier":2 = useful detail one tap away. Outside deadlines, keep tier 1 to about 20 items in total and at most 5 per section. Never drop an important fact to save space: make it tier 2 instead. At most 3 tier 2 items per section; leave out trivia.
+- Every date with a deadline, every Mandatory requirement and the rule on who the AE may contact are always tier 1.
+- Plain language: no jargon or acronyms without a plain meaning in brackets. Most important item first in each section. The summary is at most 25 words.
+
+FACTS FOUND BY CODE (trust these):
+${fixed}
+
+${rules}
+
+OUTPUT: JSON only, no prose, in this shape:
+{"buyer":"","title":"what they are buying, max 10 words","ref":"RFP reference","summary":{"text":"1-2 sentences: what and why now","sources":[{"id":"","quote":""}]},
+"sections":[{"key":"one of deadlines|knockouts|about|scoring|groups|commercial|contacts|unusual|requirements","title":"short heading","items":[{"short":"max 12 words","text":"one full sentence","tier":1,"label":"buyer priority label if a requirement","req_ids":["requirement IDs mentioned"],"date":"","time":"","tz":"","changed_by_addendum":false,"was":"","derived":false,"owner":"Deal Desk|Legal|Solutions Engineer|Proposal Manager|Sales Manager (only if relevant)","sources":[{"id":"","quote":""}]}]}]}
+Put sections in the order this AE should read them. Leave out empty fields.
+
+PACKAGE:
+${pkg}`;
+}
+
+/* ---------- generate ---------- */
+async function generate(p, onProg) {
+  const t0 = Date.now();
+  const txt = await ask(buildPrompt(p), { modelTier: 'default', onText: ({ text }) => onProg && onProg(text.length, Date.now() - t0) });
+  const raw = parseJSON(txt);
+  const b = validateBrief(raw, PKG.A, PKG.register);
+  const FIRST = ['deadlines', 'knockouts'];
+  b.sections.sort((x, y) => (FIRST.indexOf(x.key) + 1 || 9) - (FIRST.indexOf(y.key) + 1 || 9));
+  b.sections.forEach(s => {
+    s.items.forEach(it => {
+      const w = String(it.short || it.text || '').trim().split(/\s+/);
+      it.short = w.length > 16 ? w.slice(0, 14).join(' ') + '…' : w.join(' ');
+      it.tier = Number(it.tier) === 2 ? 2 : 1;
+      if (s.key === 'deadlines' || s.key === 'contacts' || /^mandatory$/i.test(it.label || '')) { it.tier = 1; it.pinned = true; }
+    });
+    if (s.key !== 'deadlines') { let n = 0; s.items.forEach(it => { if (it.tier === 1 && !it.pinned && ++n > 5) it.tier = 2; }); }
+    s.items.sort((x, y) => x.tier - y.tier);
+  });
+  b.team = [];
+  b.profile = p ? p.name : 'Generic'; b.secs = ((Date.now() - t0) / 1000).toFixed(0);
+  return b;
+}
+const ROLES = [
+  { key: 'Solutions Engineer', does: 'Technical questions and demos' },
+  { key: 'Proposal Manager', does: 'Writes the response' },
+  { key: 'Deal Desk', does: 'Pricing and commercial terms' },
+  { key: 'Legal', does: 'Contract terms' }];
+const ROLE_FOCUS = {
+  'Solutions Engineer': 'technical questions and demos: technical knock-outs, integrations, security and AI requirements, demo and proof-of-concept terms, technical questions worth asking the buyer before the question deadline',
+  'Proposal Manager': 'writes the response: deadlines, what to submit and in what format, page limits, files to complete and the rules for completing them, how responses are scored',
+  'Deal Desk': 'pricing and commercial terms: pricing sheet rules, payment terms, price caps and discounts, free trials or proofs of concept, who pays for training, service credits, how long prices must hold',
+  'Legal': 'contract terms: master agreement and security terms, NDA, governing law, warranties, conduct rules that can disqualify the bid' };
+function notePrompt(role) {
+  return `An Account Executive (AE) is handing an RFP to a colleague: the ${role}, who handles ${ROLE_FOCUS[role]}.
+Write a short note holding ONLY what the ${role} needs to look at, most important first, at most 6 items. Plain language.
+Rules: use only the package text below; every item cites {"id":"exact SOURCE ID","quote":"exact words from that part, 4-12 words"}; addenda prevail over the main RFP; use the buyer's own priority labels; withdrawn requirements are not requirements; "due" is the date in the package by which this person's input is needed (for example the question deadline or the proposal due date), never an invented internal date.
+FACTS FOUND BY CODE:
+${factsText()}
+OUTPUT: JSON only: {"ask":"one sentence: what the AE needs from this person","due":"YYYY-MM-DD","due_label":"what that date is","items":[{"short":"max 12 words","text":"one sentence","req_ids":[],"label":"","sources":[{"id":"","quote":""}]}]}
+PACKAGE:
+${pkgText()}`;
+}
+function buildNote(role, raw, b) {
+  const sec = { key: role, ask: raw.ask || '', due: raw.due || '', due_label: raw.due_label || '', items: (raw.items || []).slice(0, 8) };
+  validateBrief({ sections: [sec] }, PKG.A, PKG.register);
+  // code makes sure nothing important is missed for this role
+  const all = b.sections.flatMap(s => s.items.map(i => ({ ...i, sec: s.key })));
+  const same = (x, it) => it.date ? x.date === it.date : ((it.req_ids || []).some(r => (x.req_ids || []).includes(r)) || (x.sources || []).some(s => (it.sources || []).some(t => t.id === s.id)));
+  const must = { 'Solutions Engineer': i => /^mandatory$/i.test(i.label || ''), 'Proposal Manager': i => i.sec === 'deadlines', 'Deal Desk': i => /deal desk/i.test(i.owner || ''), 'Legal': i => /legal/i.test(i.owner || '') }[role];
+  all.filter(must).forEach(it => { if (!sec.items.some(x => same(x, it))) sec.items.push({ ...it, added: true }); });
+  sec.items.forEach(it => { const w = String(it.short || it.text || '').trim().split(/\s+/); it.short = w.length > 16 ? w.slice(0, 14).join(' ') + '…' : w.join(' '); });
+  const dls = all.filter(i => i.sec === 'deadlines' && i.date).sort((x, y) => y.date.localeCompare(x.date));
+  const close = dls.find(i => /propos|clos|submi/i.test((i.short || '') + ' ' + (i.text || ''))) || dls[0];
+  if (!sec.due && close) { sec.due = close.date; sec.due_label = 'Proposal due'; }
+  if (!sec.ask) sec.ask = 'Please review the items below for your area.';
+  return sec;
+}
+const forWhom = r => (/^(Legal|Deal Desk)$/.test(r) ? '' : 'the ') + r;
+let WRITING = null;
+async function writeNote(role) {
+  if (WRITING) return; WRITING = role;
+  $('note').innerHTML = `<div class="msg"><p><b>Writing the note for ${esc(forWhom(role))}…</b> usually under a minute.</p></div>`;
+  try {
+    const t0 = Date.now();
+    const txt = await ask(notePrompt(role), { modelTier: 'quick', onText: () => { const m = $('note').querySelector('.msg p'); if (m && NOTE === role) m.innerHTML = `<b>Writing the note for ${esc(forWhom(role))}…</b> ${((Date.now() - t0) / 1000).toFixed(0)} s`; } });
+    BRIEF.team = (BRIEF.team || []).filter(t => t.key !== role);
+    BRIEF.team.push(buildNote(role, parseJSON(txt), BRIEF));
+    saveLast(BRIEF);
+  } catch (e) { if (NOTE === role) $('note').innerHTML = `<div class="msg"><p>Could not write the note: ${esc(e.message || e)}</p></div>`; WRITING = null; return; }
+  WRITING = null; if (NOTE === role) renderNote();
+}
+function progFn(label) { return (n, ms) => { $('prog').textContent = `Claude is writing ${label}'s brief… ${(ms / 1000).toFixed(0)} s (usually 1–2 minutes)`; }; }
+
+$('gen').onclick = async () => {
+  const p = prof(); $('gen').disabled = true; CMP = null;
+  $('gen').textContent = 'Writing the brief…';
+  STATUS = m => { $('prog').textContent = m; };
+  STATUS('Reading the package and preparing the request…');
+  try {
+    BRIEF = await generate(p, progFn(p ? p.name : 'Generic'));
+    $('prog').textContent = `Done in ${BRIEF.secs} s. Saved, so it reopens instantly next time.`; NOTE = null; $('sendbox').classList.add('hide'); render(); renderStrip(true); saveLast(BRIEF);
+  } catch (e) { $('prog').textContent = 'Could not write the brief: ' + (e.message || e.code || e); console.error(e); }
+  $('gen').disabled = false; $('gen').textContent = BRIEF ? 'Write a new brief' : 'Generate brief'; STATUS = () => {};
+};
+
+/* ---------- render ---------- */
+function days(iso) { const a = $('asof').value || new Date().toLocaleDateString('en-CA'); return Math.round((new Date(iso + 'T12:00') - new Date(a + 'T12:00')) / 864e5); }
+function nextDeadline(b) {
+  const ds = b.sections.filter(s => s.key === 'deadlines').flatMap(s => s.items).filter(i => i.date && days(i.date) >= 0).sort((x, y) => x.date.localeCompare(y.date));
+  return ds[0] ? { it: ds[0], d: days(ds[0].date) } : null;
+}
+function pageStats(b) { let lines = 0, w = (b.summary?.text || '').split(/\s+/).length, more = 0;
+  b.sections.forEach(s => s.items.forEach(i => { if (i.tier === 1) { lines++; w += i.short.split(/\s+/).length; } else more++; }));
+  return { lines, w, more }; }
+function chips(it, bi, si, ii) {
+  return (it.sources || []).map((s, k) => { const c = PKG.A.byId.get(s.id); const bad = s.status !== 'ok';
+    return `<button class="chip${bad ? ' bad' : ''}" data-src="${bi}.${si}.${ii}.${k}" title="${esc(c ? c.file + ' · ' + c.where : 'unknown source')}">${bad ? 'Verify: ' : ''}${esc(c ? chipLabel(c) : s.id)}</button>`; }).join('');
+}
+function itemHTML(it, bi, si, ii, fb) {
+  const tags = [it.label ? `<span class="pill ${/mandatory/i.test(it.label) ? 'p-bad' : 'p-info'}">${esc(it.label)}</span>` : '',
+    it.owner ? `<span class="pill p-info">${esc(it.owner)}</span>` : '', it.derived ? '<span class="pill p-warn">Worked out, check</span>' : '',
+    it.issues.length ? '<span class="pill p-warn">Verify</span>' : ''].join('');
+  return `<div class="it" data-k="${si}.${ii}"><details><summary><span class="sh">${esc(it.short)}</span>${tags ? `<span class="tags">${tags}</span>` : ''}</summary>
+  <div class="full"><p>${esc(it.text)}</p>${it.corrected ? `<div class="note">Guardrail: ${esc(it.corrected)}</div>` : ''}${it.issues.length ? `<div class="note">Verify: ${esc(it.issues.join('; '))}</div>` : ''}
+  ${fb ? `<span class="fb"><button data-fb="up" data-i="${si}.${ii}">Useful</button><button data-fb="down" data-i="${si}.${ii}">Not needed</button><button data-fb="always" data-i="${si}.${ii}">Always flag</button></span>` : ''}</div></details><div class="srcs">${chips(it, bi, si, ii)}</div></div>`;
+}
+function briefHTML(b, bi, fb) {
+  const warn = b.sections.reduce((a, s) => a + s.items.filter(i => !i.verified).length, 0);
+  let h = `<article class="brief"><div class="bhead"><div class="ref">${esc(b.ref)} · for ${esc(b.profile)}</div><h2>${esc(b.buyer)}: ${esc(b.title)}</h2><p>${esc(b.summary?.text || '')}</p>
+  ${(n => n ? `<p class="next"><b>Next deadline${n.d === 0 ? ' is TODAY' : ' in ' + n.d + ' day' + (n.d === 1 ? '' : 's')}:</b> ${esc(n.it.short)}${n.it.time ? ', ' + esc(n.it.time) + ' ' + esc(n.it.tz || '') : ''}</p>` : '')(nextDeadline(b))}
+  ${warn ? `<div class="verif"><span class="pill p-warn">${warn} ${warn === 1 ? 'item' : 'items'} to check before sharing</span></div>` : ''}</div>`;
+  h += `<div class="cats"><p class="catlead">Tap a topic to open it</p>`;
+  b.sections.forEach((s, si) => {
+    if (!s.items.length) return;
+    const title = s.title || SEC[s.key] || s.key;
+    const nWarn = s.items.filter(i => !i.verified).length;
+    let preview, body;
+    if (s.key === 'deadlines') {
+      const n = nextDeadline(b);
+      preview = n ? `Next: ${n.it.short}, ${md(n.it.date)} · ${n.d === 0 ? 'TODAY' : n.d + ' day' + (n.d === 1 ? '' : 's')}` : 'All deadlines have passed';
+      const its = s.items.map((it, ii) => ({ it, ii })).sort((x, y) => (x.it.date || '9').localeCompare(y.it.date || '9'));
+      body = `<div class="board"><h3>As of ${esc($('asof').value)}</h3>` + its.map(({ it, ii }) => {
+        const d = it.date ? days(it.date) : null;
+        const st = d === null ? '' : d < 0 ? `<span class="s" style="color:#a9b2d3">Passed</span>` : d === 0 ? `<span class="s" style="color:var(--red)">TODAY</span>` : `<span class="s" style="color:${d <= 7 ? 'var(--yel)' : 'var(--teal)'}">${d} days</span>`;
+        const dd = it.date ? md(it.date) : '—';
+        return `<div data-k="${si}.${ii}" title="${esc(it.text)}" class="dep${d !== null && d < 0 ? ' past' : ''}"><div class="d">${esc(dd)}</div><div class="t">${esc(it.short)}<small><span>${esc([it.time, it.tz].filter(Boolean).join(' '))}${it.changed_by_addendum ? ' · moved by addendum (was ' + esc(it.was || '') + ')' : ''}</span>${it.derived ? '<span class="pill p-warn">Worked out, check</span>' : ''}${chips(it, bi, si, ii)}</small>${it.issues.length ? `<div class="note" style="color:#f7a08f">Verify: ${esc(it.issues.join('; '))}</div>` : ''}</div>${st}</div>`;
+      }).join('') + '</div>';
+    } else {
+      const t1 = s.items.map((it, ii) => [it, ii]).filter(([it]) => it.tier === 1), t2 = s.items.map((it, ii) => [it, ii]).filter(([it]) => it.tier === 2);
+      const nM = s.items.filter(i => /^mandatory$/i.test(i.label || '')).length;
+      preview = s.key === 'knockouts' && nM ? `${nM} Mandatory requirement${nM === 1 ? '' : 's'}${t1.length > nM ? ' + ' + (t1.length - nM) + ' more risk' + (t1.length - nM === 1 ? '' : 's') : ''}` : (t1[0] ? t1[0][0].short : s.items[0].short);
+      body = `<div class="catbody">${t1.map(([it, ii]) => itemHTML(it, bi, si, ii, fb)).join('')}
+      ${t2.length ? `<details class="morebox"><summary>${t2.length} more ${t2.length === 1 ? 'detail' : 'details'}</summary>${t2.map(([it, ii]) => itemHTML(it, bi, si, ii, fb)).join('')}</details>` : ''}</div>`;
+    }
+    h += `<details class="cat cat-${esc(s.key)}" data-si="${si}"><summary><span class="ct"><b>${esc(title)}</b><span class="cn">${s.items.length}</span>${nWarn ? '<span class="pill p-warn">Verify</span>' : ''}</span><span class="cp">${esc(preview)}</span><span class="caret" aria-hidden="true">›</span></summary>${body}</details>`;
+  });
+  h += `</div>`;
+  return h + `<div class="bfoot">Tap a line for detail, or a source to see the original text.</div></article>`;
+}
+function render() {
+  $('tools').classList.remove('hide');
+  const p = prof();
+  $('out').innerHTML = CMP ? `<div class="cols"><div><p class="coltitle">No profile (v1)</p>${briefHTML(CMP, 1, false)}</div><div><p class="coltitle">${esc(BRIEF.profile)}'s profile (v2)</p>${briefHTML(BRIEF, 0, true)}</div></div>` : briefHTML(BRIEF, 0, !!p);
+  $('out').querySelectorAll('[data-src]').forEach(b => b.onclick = () => showSrc(b.dataset.src, b));
+  $('out').querySelectorAll('[data-fb]').forEach(b => b.onclick = () => feedback(b.dataset.fb, b.dataset.i, b));
+}
+$('asof').onchange = () => BRIEF && render();
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('out').classList.toggle('phone', b.dataset.view === 'phone');
+});
+function briefText(b) {
+  const src = it => (it.sources || []).map(s => { const c = PKG.A.byId.get(s.id); return c ? chipLabel(c) + (s.status === 'ok' ? '' : ' (verify)') : s.id; }).join('; ');
+  let t = `${b.buyer}: ${b.title} (${b.ref})\n${b.summary?.text || ''}\n`;
+  b.sections.forEach(s => { if (!s.items.length) return; t += `\n${(s.title || SEC[s.key] || s.key).toUpperCase()}\n`;
+    s.items.forEach(it => { t += `- ${it.text}${it.date ? ' [' + it.date + (it.time ? ' ' + it.time + ' ' + (it.tz || '') : '') + ']' : ''}${it.label ? ' (' + it.label + ')' : ''}${it.owner ? ' > ' + it.owner : ''}  Source: ${src(it)}\n`; }); });
+  return t + `\nFiles: ${PKG.docs.map(d => (SHORT[d.label] || d.label) + ': ' + d.file).join('; ')}. "tab N row M" = Excel tab and row.`;
+}
+function srcLabel(it) { return (it.sources || []).map(s => { const c = PKG.A.byId.get(s.id); return c ? chipLabel(c) + (s.status === 'ok' ? '' : ' (verify)') : s.id; }).join('; '); }
+function dueLine(n) {
+  if (!n.due) return '';
+  const dl = BRIEF.sections.filter(s => s.key === 'deadlines').flatMap(s => s.items).find(i => i.date === n.due);
+  const d = days(n.due);
+  return `${md(n.due)}, ${n.due.slice(0, 4)}${dl && dl.time ? ', ' + dl.time + ' ' + (dl.tz || '') : ''} (${n.due_label || 'deadline'}${d >= 0 ? ', ' + (d === 0 ? 'today' : d + ' day' + (d === 1 ? '' : 's') + ' left') : ', passed'})`;
+}
+function noteText(n) {
+  const me = prof(); const b = BRIEF;
+  return `Hi, a new RFP has come in: ${b.buyer}, ${b.title} (${b.ref}).\n\nWhat I need from you: ${n.ask}\nNeeded by: ${dueLine(n)}\n\nPlease look at:\n` +
+    n.items.map(it => `- ${it.text}${it.label ? ' (' + it.label + ')' : ''}\n  Source: ${srcLabel(it)}`).join('\n') +
+    `\n\nSources give the file and section, or the Excel tab and row. Files: ${PKG.docs.map(d => d.file).join(', ')}.` + (me ? `\n\nThanks,\n${me.name.split(' ')[0]}` : '');
+}
+let NOTE = null;
+function renderRoles() {
+  const opts = [...ROLES, { key: 'Everyone', does: 'The whole brief, e.g. for your sales manager' }];
+  $('roles').innerHTML = opts.map(r => `<button data-role="${esc(r.key)}" aria-pressed="${NOTE === r.key}">${esc(r.key)}<small>${esc(r.does)}</small></button>`).join('');
+  $('roles').querySelectorAll('[data-role]').forEach(b => b.onclick = () => { NOTE = b.dataset.role; renderRoles(); renderNote(); });
+}
+function renderNote() {
+  if (!NOTE) { $('note').innerHTML = ''; return; }
+  if (NOTE === 'Everyone') {
+    $('note').innerHTML = `<div class="msg"><h3>Whole brief</h3><p class="ask">Every section of the brief, each line with its source.</p><div class="row"><button class="pri" id="cpy">Copy message</button></div></div>`;
+  } else {
+    const n = (BRIEF.team || []).find(t => t.key === NOTE);
+    if (!n) { writeNote(NOTE); return; }
+    const ti = BRIEF.team.indexOf(n);
+    $('note').innerHTML = `<div class="msg"><h3>For ${/^(Legal|Deal Desk)$/.test(NOTE) ? '' : 'the '}${esc(NOTE)}</h3><p class="ask"><b>What I need from you:</b> ${esc(n.ask)}</p>${n.due ? `<div class="due"><b>Needed by:</b> ${esc(dueLine(n))}</div>` : ''}
+      <ul>${n.items.map((it, ii) => `<li>${esc(it.short)}${it.label ? ` <span class="pill ${/mandatory/i.test(it.label) ? 'p-bad' : 'p-info'}">${esc(it.label)}</span>` : ''}${it.added ? '<span class="add" title="Claude left this out; the code added it so nothing is missed">added by check</span>' : ''}${it.issues && it.issues.length ? ' <span class="pill p-warn">Verify</span>' : ''}<small>${esc(it.text)}</small>${(it.sources || []).map((s, k) => { const c = PKG.A.byId.get(s.id); return `<button class="chip${s.status !== 'ok' ? ' bad' : ''}" data-tsrc="${ti}.${ii}.${k}">${esc(c ? chipLabel(c) : s.id)}</button>`; }).join('')}</li>`).join('')}</ul>
+      <div class="row"><button class="pri" id="cpy">Copy message</button><span class="mut" style="color:var(--cmut)">Paste into email or Slack.</span></div></div>`;
+    $('note').querySelectorAll('[data-tsrc]').forEach(b => b.onclick = () => {
+      const [t, i, k] = b.dataset.tsrc.split('.').map(Number); const s = BRIEF.team[t].items[i].sources[k]; const c = PKG.A.byId.get(s.id);
+      const li = b.closest('li'); const old = li.querySelector('.srcbox'); if (old) { old.remove(); return; }
+      const box = document.createElement('div'); box.className = 'srcbox';
+      box.innerHTML = c ? `<div class="sw"><b>${esc(c.doc)}</b> · ${esc(c.where)}</div><pre>${esc(c.text.slice(0, 700))}</pre>` : 'Source not found. Check this item.';
+      li.appendChild(box);
+    });
+  }
+  $('cpy').onclick = async () => { try { await navigator.clipboard.writeText(NOTE === 'Everyone' ? briefText(BRIEF) : noteText(BRIEF.team.find(t => t.key === NOTE))); toast('Copied. Paste it into email or Slack.'); } catch (e) { toast('Copy was blocked by the browser'); } };
+}
+$('send').onclick = () => { if (!BRIEF) return toast('Generate a brief first'); const box = $('sendbox'); const show = box.classList.contains('hide'); box.classList.toggle('hide', !show); if (show) { renderRoles(); renderNote(); } };
+$('sbx').onclick = () => $('sendbox').classList.add('hide');
+
+function showSrc(key, btn) {
+  const [bi, si, ii, k] = key.split('.').map(Number); const b = bi ? CMP : BRIEF;
+  const s = b.sections[si].items[ii].sources[k]; const c = PKG.A.byId.get(s.id);
+  const host = btn.closest('.it, .dep'); const old = host.querySelector('.srcbox');
+  if (old) { const same = old.dataset.k === key; old.remove(); if (same) return; }
+  const box = document.createElement('div'); box.className = 'srcbox'; box.dataset.k = key;
+  if (!c) box.innerHTML = `<b>Source not found.</b> ${esc(s.id)} is not in the package. Check this fact before using it.`;
+  else {
+    let body = esc(c.text.length > 900 ? c.text.slice(0, 900) + '…' : c.text); const q = esc(s.quote || '').trim();
+    const i = q ? body.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (i >= 0) body = body.slice(0, i) + '<mark>' + body.slice(i, i + q.length) + '</mark>' + body.slice(i + q.length);
+    box.innerHTML = `<div class="sw"><b>${esc(c.doc)}</b> · ${esc(c.where)}<br><span>${esc(c.file)}</span></div><pre>${body}</pre>
+    <div class="sw">${s.status === 'ok' ? 'Quote found in this source.' : 'Quote not found exactly. Check before relying on it.'} <button class="sclose">Close</button></div>`;
+  }
+  (host.classList.contains('dep') ? host.querySelector('.t') : host).appendChild(box);
+  const cl = box.querySelector('.sclose'); if (cl) cl.onclick = () => box.remove();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.srcbox').forEach(x => x.remove()); });
+
+async function feedback(kind, idx, btn) {
+  const p = prof(); if (!p) return toast('Pick an AE to save feedback');
+  const [si, ii] = idx.split('.').map(Number); const s = BRIEF.sections[si], it = s.items[ii];
+  btn.disabled = true;
+  const what = { up: 'found this item useful', down: 'said this item was not needed', always: 'wants items like this always flagged' }[kind];
+  try {
+    const out = parseJSON(await ask(`An account executive ${what} in their RFP brief. Section: "${s.title}". Item: "${it.text}".
+Write ONE general preference rule (max 20 words, imperative) for their future RFP briefs, about this kind of item, not this specific RFP. Return JSON only: {"rule":"..."}`, { modelTier: 'quick' }));
+    p.rules.push({ id: uid(), text: out.rule, from: 'brief feedback: ' + kind, on: true }); await saveProfile(p); renderProfiles();
+    toast('Saved rule for ' + p.name + ': ' + out.rule);
+  } catch (e) { toast('Could not save: ' + (e.message || e)); btn.disabled = false; }
+}
+
+/* ---------- checks: Ritika's five, truth taken from the package by code ---------- */
+const PAGE_WORDS = 250, LINE_WORDS = 12;
+function allItems(b) { return b.sections.flatMap((s, si) => s.items.map((i, ii) => ({ ...i, sec: s.key, si, ii }))); }
+let CKRUNS = [];
+function md(iso) { return new Date(iso + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+const wc = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
+function runChecks(b) {
+  const A = PKG.A, I = allItems(b), page = I.filter(i => i.tier === 1);
+  // 1. citations always shown and verified
+  const noSrc = I.filter(i => !(i.sources || []).length), badSrc = I.filter(i => (i.sources || []).some(s => s.status !== 'ok'));
+  // 2. every Mandatory requirement on the one page, highlighted as Mandatory; nothing else labelled Mandatory
+  const onPage = new Set(page.filter(i => /^mandatory$/i.test(i.label || '')).flatMap(i => i.req_ids || []));
+  const missM = A.mandatory.filter(r => !onPage.has(r.req)).map(r => r.req);
+  const mandSet = new Set(A.mandatory.map(r => r.req));
+  const fakeM = I.filter(i => /^mandatory$/i.test(i.label || '') && (i.req_ids || []).length && (i.req_ids || []).some(r => !mandSet.has(r))).flatMap(i => i.req_ids);
+  // 3. short enough for a phone
+  const words = wc(b.summary?.text) + page.reduce((n, i) => n + wc(i.short), 0);
+  const longest = page.reduce((m, i) => Math.max(m, wc(i.short.replace(/…$/, ''))), 0);
+  // 4. every deadline (any date with a time in the package) on the board with time and time zone; superseded dates only as "was"
+  const board = b.sections.filter(s => s.key === 'deadlines').flatMap(s => s.items);
+  const was = board.filter(i => i.changed_by_addendum).map(i => i.was || '').join(' | ');
+  const timed = [...new Map(A.dates.filter(d => d.time).map(d => [d.iso, d])).values()];
+  const superseded = timed.filter(d => was.includes(md(d.iso)) && !board.some(i => i.date === d.iso && !i.changed_by_addendum));
+  const needed = timed.filter(d => !superseded.includes(d));
+  const missD = needed.filter(d => !board.some(i => i.date === d.iso)).map(d => md(d.iso));
+  const noTz = board.filter(i => i.time && (!i.tz || /not stated/i.test(i.tz))).map(i => md(i.date || ''));
+  const stale = board.filter(i => superseded.some(d => d.iso === i.date) && !i.changed_by_addendum).map(i => md(i.date));
+  // 5. who he may contact, on the page, with a verified source
+  const contact = page.filter(i => i.sec === 'contacts' && (i.sources || []).some(s => s.status === 'ok'));
+  const names = /ACME-SRC-2026-114/.test(PKG.chunks.map(c => c.text).join(' ')) ? ['Jordan Ellis'] : [];
+  const named = names.every(n => contact.some(i => (i.short + ' ' + i.text).includes(n)));
+  // where each check failed: the exact brief line, or the package source when the line is missing
+  const at = (i, why) => ({ si: i.si, ii: i.ii, short: i.short, why });
+  const cl = id => { const c = A.byId.get(id); return c ? chipLabel(c) : id; };
+  const boardI = I.filter(i => i.sec === 'deadlines');
+  const BAD = [
+    [...noSrc.map(i => at(i, 'No source given')), ...badSrc.map(i => at(i, (i.issues || []).filter(x => /source|quote/i.test(x)).join('; ') || 'Source could not be verified'))],
+    [...A.mandatory.filter(r => missM.includes(r.req)).map(r => { const i = I.find(x => (x.req_ids || []).includes(r.req)); return i ? at(i, r.req + (i.tier === 2 ? ' is one tap away, not on the page' : ' is not labelled Mandatory (shown as ' + (i.label || 'no label') + ')')) : { short: r.req + ': ' + r.text.slice(0, 70) + '…', why: 'Not in the brief', src: cl(r.src) }; }),
+     ...I.filter(i => /^mandatory$/i.test(i.label || '') && (i.req_ids || []).some(r => !mandSet.has(r))).map(i => at(i, 'Called Mandatory, but the buyer labels it lower'))],
+    [...(words > PAGE_WORDS ? [{ short: 'Whole page', why: words + ' words, limit is ' + PAGE_WORDS }] : []), ...page.filter(i => wc(i.short.replace(/…$/, '')) > LINE_WORDS).map(i => at(i, wc(i.short.replace(/…$/, '')) + ' words, limit is ' + LINE_WORDS))],
+    [...needed.filter(d => missD.includes(md(d.iso))).map(d => ({ short: d.text, why: 'Not on the deadline board', src: cl(d.src) })),
+     ...boardI.filter(i => i.time && (!i.tz || /not stated/i.test(i.tz))).map(i => at(i, 'No time zone')),
+     ...boardI.filter(i => superseded.some(d => d.iso === i.date) && !i.changed_by_addendum).map(i => at(i, 'Old date, replaced by the addendum'))],
+    contact.length ? (named ? [] : [at(contact[0], 'Does not name ' + names.join(', '))])
+      : I.filter(i => i.sec === 'contacts').map(i => at(i, i.tier === 2 ? 'One tap away, not on the page' : 'Source could not be verified')).concat(I.some(i => i.sec === 'contacts') ? [] : [{ short: 'Who he may contact', why: 'Not in the brief', src: names.length ? 'RFP §4.1' : '' }])
+  ];
+  return [
+    { q: 'Sources are always shown: every fact has a source, and every source is real and contains the quoted words', src: 'Code checks each source against the package text',
+      pass: !noSrc.length && !badSrc.length, got: `${I.length - noSrc.length - badSrc.length}/${I.length} facts have a verified source` + (noSrc.length ? ` · ${noSrc.length} with none` : '') + (badSrc.length ? ` · ${badSrc.length} to verify` : '') },
+    { q: 'All Mandatory requirements are on the one page, highlighted as Mandatory, and nothing else is called Mandatory', src: `Buyer's Priority column: ${A.mandatory.map(r => r.req).join(', ')}`,
+      pass: !missM.length && !fakeM.length, got: (missM.length ? 'Missing from page: ' + missM.join(', ') : `All ${A.mandatory.length} on the page`) + (fakeM.length ? ' · wrongly Mandatory: ' + fakeM.join(', ') : '') },
+    { q: `Short enough for a phone: the one page is ${PAGE_WORDS} words or fewer, each line ${LINE_WORDS} words or fewer`, src: "Daniel's feedback: one page, read on his phone",
+      pass: words <= PAGE_WORDS && longest <= LINE_WORDS, got: `${words} words on the page, ${page.length} lines, longest line ${longest} words` },
+    { q: 'Every deadline is shown with its time zone, using the latest addendum dates', src: `Every date with a time in the package: ${timed.map(d => md(d.iso)).join(', ')}` + (superseded.length ? ` (${superseded.map(d => md(d.iso)).join(', ')} replaced by addendum)` : ''),
+      pass: !missD.length && !noTz.length && !stale.length, got: [missD.length ? 'Missing: ' + missD.join(', ') : `All ${needed.length} deadlines shown`, noTz.length ? 'No time zone: ' + noTz.join(', ') : 'all with time zone', stale.length ? 'Old date shown as live: ' + stale.join(', ') : ''].filter(Boolean).join(' · ') },
+    { q: 'Who he may contact is on the one page' + (names.length ? ' (' + names.join(', ') + ')' : ''), src: 'The RFP\'s communication rules' + (names.length ? ', RFP §4.1' : ''),
+      pass: contact.length > 0 && named, got: contact.length ? contact[0].short + (named ? '' : ' · named contact missing') : 'Not on the page' }
+  ].map((c, k) => ({ ...c, bad: c.pass ? [] : BAD[k] }));
+}
+function failList(res, runs, i) {
+  const f = res.flatMap((r, ri) => r[i].bad.map(x => ({ ...x, ri }))); if (!f.length) return '';
+  return `<p class="fl">Where it failed${runs[0] === BRIEF ? ' (tap Show in brief to check the line)' : ''}:</p><ul class="fails">` + f.map(x => `<li>${res.length > 1 ? 'Run ' + (x.ri + 1) + ': ' : ''}<b>${esc(x.short)}</b> · ${esc(x.why)}${x.src ? ` <span>(source: ${esc(x.src)})</span>` : ''}${x.si != null && runs[x.ri] === BRIEF ? ` <button class="go" data-go="${x.si}.${x.ii}">Show in brief</button>` : ''}</li>`).join('') + '</ul>';
+}
+function goTo(k) {
+  document.querySelector('nav.tabs button[data-v=brief]').click();
+  const el = $('out').querySelector(`[data-k="${k}"]`); if (!el) return toast('That line is no longer in the brief');
+  const cat = el.closest('details.cat'); if (cat) cat.open = true;
+  const mb = el.closest('.morebox'); if (mb) mb.open = true;
+  const d = el.querySelector('details'); if (d) d.open = true;
+  el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  setTimeout(() => el.classList.remove('flash'), 4000);
+}
+function renderChecks(runs) {
+  CKRUNS = runs;
+  const res = runs.map(runChecks);
+  $('cklist').innerHTML = res[0].map((c, i) => { const n = res.filter(r => r[i].pass).length;
+    return `<div class="ck"><div class="n">${i + 1}</div><div><p>${esc(c.q)}</p><small>Correct answer from: ${esc(c.src)}</small><small>Brief said: ${esc(res.map(r => r[i].got).join(' | '))}</small>${failList(res, runs, i)}</div><span class="pill ${n === res.length ? 'p-ok' : 'p-bad'}">${n}/${res.length} pass</span></div>`; }).join('')
+    + `<p class="mut" style="margin-top:10px">Guardrail corrections in these runs: ${runs.reduce((a, b) => a + allItems(b).filter(i => i.corrected).length, 0)} label(s) fixed by code. Profile: ${esc(runs[0].profile)}.</p>`;
+  $('cklist').querySelectorAll('[data-go]').forEach(b => b.onclick = () => CKRUNS[0] === BRIEF ? goTo(b.dataset.go) : toast('The brief has changed. Check it again first.'));
+}
+$('ck1').onclick = () => { if (!BRIEF) return toast('Generate a brief first'); renderChecks([BRIEF]); $('ckprog').textContent = 'Checked the brief on screen.'; };
+$('ck3').onclick = async () => {
+  if (!PKG) return toast('Load the package first');
+  $('ck3').disabled = true; $('ckprog').textContent = 'Generating 3 fresh briefs at once…';
+  try { const p = prof(); const runs = await Promise.all([0, 1, 2].map(() => generate(p))); renderChecks(runs); $('ckprog').textContent = '3 runs done (' + runs.map(r => r.secs + ' s').join(', ') + ').'; }
+  catch (e) { $('ckprog').textContent = 'Failed: ' + (e.message || e.code || e); }
+  $('ck3').disabled = false;
+};
+
+renderProfiles(); initStore();
+}
+</script>
+</body>
+</html>

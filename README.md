@@ -35,7 +35,10 @@ It covers market research, personas and scope, buyer and builder experiences wit
 
 ### [Natural-language workflow builder](onboarding-workflow-builder/)
 A product case study for an AI workflow builder in a fictional IT service desk, Helix Service Desk: an admin describes new-hire onboarding in plain words, and the assistant, Pilot, drafts it and asks only what it can't find.
-She reviews each step with a logic preview, tests it on synthetic hires with edge cases from her own data, deploys to one department first and rolls back in one click. AI drafts; plain code checks it; the live workflow runs with no AI. [Try the live prototype →](https://jindal.github.io/AI-work/onboarding-workflow-builder/prototype/) · [See the flow in screenshots →](onboarding-workflow-builder/#the-flow-screen-by-screen)
+She reviews each step with a logic preview, tests it on synthetic hires with edge cases from her own data, deploys to one department first and rolls back in one click. AI drafts; plain code checks it; the live workflow runs with no AI.
+
+- [Try the live prototype →](https://jindal.github.io/AI-work/onboarding-workflow-builder/prototype/)
+- [See the flow in screenshots →](onboarding-workflow-builder/#the-flow-screen-by-screen)
 
 ### [Personal website](https://jindal.github.io/AI-work/)
 My portfolio site, hosted on GitHub Pages from this repository (`index.html`).

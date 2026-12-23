@@ -25,6 +25,8 @@ A local open-weight model (Gemma via Ollama) reads the page, falling back to a s
 A tool that turns an RFP package of Word and Excel files into a one-page brief an Account Executive can read on a phone in about 5 minutes, with every fact linked to its file and section, or Excel tab and row.
 It learns each AE's preferences from their feedback, writes a separate note for each colleague (Solutions Engineer, Proposal Manager, Deal Desk, Legal), and runs five automatic checks on every brief. Code reads the files and checks every fact; Claude writes.
 
+- [Try the live prototype →](https://claude.ai/artifact/PBGeJ7KT5qg1GUW8s4Ei9T)
+
 ### [Procurement Copilot](procurement-copilot/)
 A prototype that takes a category buyer from "I need boxes" to a defensible award: an AI co-pilot drafts the RFQ, then Claude reads five vendor replies in five formats (an Excel in the vendor's own layout, a letterhead PDF, a Word letter in USD, a phone photo and a one-line email) and maps them to the same 30 lines.
 Code converts every price to one basis and records each step, uncertain cells go to a review queue, and an analyst agent answers award questions (splits, vendor caps, FX what-ifs) through a tested award engine. Claude reads and reasons; code does the maths. [See screenshots →](procurement-copilot/#screenshots)

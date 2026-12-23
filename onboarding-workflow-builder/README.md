@@ -137,7 +137,3 @@ flowchart LR
 - **Is the draft good?** Questions Pilot asked, changes made by chat, problems caught in testing (shown on each workflow's runs page).
 - **Is it safe live?** Rollbacks and failed runs per 100 runs in the first 30 days.
 - **Is it worth it?** Onboarding completed with no manual IT work, accounts adopting a second workflow, AI agent session usage.
-
-## How I built it
-
-I worked through the case with Claude: research and problem framing first, then the PRD with scope decided before any design, then screen designs for each milestone, then the clickable prototype built milestone by milestone and reviewed by eye after each round, and finally the deck. The prototype is plain HTML, CSS and JavaScript with scripted AI responses (no backend), so it runs anywhere. The screenshots above were taken from it in headless Chromium.

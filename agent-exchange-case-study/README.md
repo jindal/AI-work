@@ -1,4 +1,4 @@
-# Agent Exchange · PM case study
+# Agent Exchange
 
 A product case study I did for SecurityTestware, a threat-intelligence and security-automation company: design **Agent Exchange**, a trusted marketplace where SecurityTestware, its partners and its customers publish security AI agents, and where security teams find, trust, run and pay for them.
 

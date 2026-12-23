@@ -33,6 +33,10 @@ Code converts every price to one basis and records each step, uncertain cells go
 A product case study for SecurityTestware: a trusted marketplace where security teams find, trust, run and pay for AI agents from SecurityTestware, MSSPs and partners, balancing an open ecosystem against the risk of agents acting inside customers' security tools.
 It covers market research, personas and scope, buyer and builder experiences with clickable mockups and walkthrough videos, system design, pricing and revenue share, and a gated soft launch. [See the mockups and videos →](agent-exchange-case-study/)
 
+### [Natural-language workflow builder · PM case study](nl-workflow-builder-case-study/)
+A product case study for an AI workflow builder in a fictional IT service desk, Helix Service Desk: an admin describes new-hire onboarding in plain words, and the assistant, Pilot, drafts it and asks only what it can't find.
+She reviews each step with a logic preview, tests it on synthetic hires with edge cases from her own data, deploys to one department first and rolls back in one click. AI drafts; plain code checks it; the live workflow runs with no AI. [See the flow in screenshots →](nl-workflow-builder-case-study/#the-flow-screen-by-screen)
+
 ### [Personal website](https://jindal.github.io/AI-work/)
 My portfolio site, hosted on GitHub Pages from this repository (`index.html`).
 It covers my background, the AI products I've worked on, and how to get in touch.

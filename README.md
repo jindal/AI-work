@@ -29,11 +29,11 @@ It learns each AE's preferences from their feedback, writes a separate note for 
 A prototype that takes a category buyer from "I need boxes" to a defensible award: an AI co-pilot drafts the RFQ, then Claude reads five vendor replies in five formats (an Excel in the vendor's own layout, a letterhead PDF, a Word letter in USD, a phone photo and a one-line email) and maps them to the same 30 lines.
 Code converts every price to one basis and records each step, uncertain cells go to a review queue, and an analyst agent answers award questions (splits, vendor caps, FX what-ifs) through a tested award engine. Claude reads and reasons; code does the maths. [See screenshots →](procurement-copilot/#screenshots)
 
-### [Agent Exchange · PM case study](agent-exchange-case-study/)
+### [Agent Exchange](agent-exchange-case-study/)
 A product case study for SecurityTestware: a trusted marketplace where security teams find, trust, run and pay for AI agents from SecurityTestware, MSSPs and partners, balancing an open ecosystem against the risk of agents acting inside customers' security tools.
 It covers market research, personas and scope, buyer and builder experiences with clickable mockups and walkthrough videos, system design, pricing and revenue share, and a gated soft launch. [See the mockups and videos →](agent-exchange-case-study/)
 
-### [Natural-language workflow builder · PM case study](onboarding-workflow-builder/)
+### [Natural-language workflow builder](onboarding-workflow-builder/)
 A product case study for an AI workflow builder in a fictional IT service desk, Helix Service Desk: an admin describes new-hire onboarding in plain words, and the assistant, Pilot, drafts it and asks only what it can't find.
 She reviews each step with a logic preview, tests it on synthetic hires with edge cases from her own data, deploys to one department first and rolls back in one click. AI drafts; plain code checks it; the live workflow runs with no AI. [Try the live prototype →](https://jindal.github.io/AI-work/onboarding-workflow-builder/prototype/) · [See the flow in screenshots →](onboarding-workflow-builder/#the-flow-screen-by-screen)
 

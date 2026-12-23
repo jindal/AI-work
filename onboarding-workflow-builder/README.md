@@ -1,4 +1,4 @@
-# Natural-language workflow builder · PM case study
+# Natural-language workflow builder
 
 A product case study on one question: **how can an IT admin go from a sentence to a workflow she trusts in production?**
 

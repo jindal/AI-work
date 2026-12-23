@@ -4,9 +4,11 @@ A product case study on one question: **how can an IT admin go from a sentence t
 
 I designed an AI workflow builder for **Helix Service Desk**, a fictional IT service management product, with an assistant called **Pilot**. An admin describes new-hire onboarding in plain words, Pilot drafts it and asks only what it can't find, she reviews and tests it on synthetic hires, and it goes live one department at a time with one-click rollback.
 
+**[▶ Try the live prototype](https://jindal.github.io/AI-work/onboarding-workflow-builder/prototype/)** (opens in any browser, no sign-in)
+
 | What | Link |
 |---|---|
-| Clickable prototype | [Open it in your browser](https://jindal.github.io/AI-work/nl-workflow-builder-case-study/prototype/) · [source](prototype/) |
+| Clickable prototype | [Open it in your browser](https://jindal.github.io/AI-work/onboarding-workflow-builder/prototype/) · [source](prototype/) |
 | PRD | [PRD.md](PRD.md) |
 | 10-slide deck | [deck.pdf](deck.pdf) |
 
